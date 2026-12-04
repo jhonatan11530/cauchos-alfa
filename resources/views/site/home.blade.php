@@ -135,9 +135,9 @@
     <section id="productos-destacados" class="py-5 bg-charcoal">
         <div class="container py-5">
             <div class="text-center mb-5">
-                <h2 class="section-title">Cauchos y Llantas Destacadas</h2>
+                <h2 class="section-title">Cauchos Destacadas</h2>
                 <p class="section-subtitle">
-                    Nuestra selección de los neumáticos más solicitados por rendimiento y durabilidad.
+                    Nuestra selección de cauchos más solicitados por rendimiento y durabilidad.
                 </p>
             </div>
         </div>

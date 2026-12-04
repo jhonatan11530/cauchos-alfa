@@ -92,6 +92,30 @@
         .back-link:hover {
             color: #fff;
         }
+
+        .password-input-group .form-control {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            border-right: 0;
+        }
+
+        .password-toggle-btn {
+            background: var(--void);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 0;
+            color: rgba(255, 255, 255, 0.6);
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+            padding: 0 1rem;
+            transition: color 0.2s;
+        }
+
+        .password-toggle-btn:hover,
+        .password-toggle-btn:focus {
+            color: #fff;
+            box-shadow: none;
+            outline: none;
+        }
     </style>
 </head>
 <body>
@@ -134,9 +158,17 @@
                 </div>
                 <div class="form-group text-left">
                     <label for="password" class="small font-weight-bold text-white-50">CONTRASEÑA</label>
-                    <input id="password" name="password" type="password"
-                        class="form-control form-control-lg @error('password') is-invalid @enderror" required>
-                    @error('password') <span class="invalid-feedback">{{ $message }}</span> @enderror
+                    <div class="input-group password-input-group">
+                        <input id="password" name="password" type="password"
+                            class="form-control form-control-lg @error('password') is-invalid @enderror" required>
+                        <div class="input-group-append">
+                            <button type="button" id="togglePasswordBtn" class="btn password-toggle-btn"
+                                aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    @error('password') <span class="invalid-feedback d-block">{{ $message }}</span> @enderror
                 </div>
                 <div class="form-group form-action-d-flex mb-3 d-flex align-items-center">
                     <div class="custom-control custom-checkbox">
@@ -179,13 +211,32 @@
                         required: 'Por favor, ingrese su contraseña.'
                     }
                 },
+                errorPlacement: function (error, element) {
+                    if (element.closest('.input-group').length) {
+                        error.insertAfter(element.closest('.input-group'));
+                    } else {
+                        error.insertAfter(element);
+                    }
+                },
                 submitHandler: function (form) {
                     form.submit();
                 }
             });
 
+            $('#togglePasswordBtn').on('click', function () {
+                const $password = $('#password');
+                const $icon = $('#togglePasswordIcon');
+                const isPassword = $password.attr('type') === 'password';
+
+                $password.attr('type', isPassword ? 'text' : 'password');
+                $icon.toggleClass('bi-eye', !isPassword).toggleClass('bi-eye-slash', isPassword);
+                $(this)
+                    .attr('aria-label', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña')
+                    .attr('title', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            });
+
             $('#admin-login-form input').on('input', function () {
-                $(this).siblings('.invalid-feedback:not([id$="-error"])').remove();
+                $(this).closest('.form-group').find('.invalid-feedback:not([id$="-error"])').remove();
             });
         });
     </script>

@@ -41,7 +41,7 @@
             </p>
             <h1 class="hero-title">Fabricantes y Distribuidores de Cauchos para motos en Cali</h1>
             <p class="text-muted-custom lead">
-                Somos fabricantes e importadores directos de cauchos para motocicletas, comprometidos con ofrecer productos
+                Somos fabricantes directos de cauchos para motocicletas, comprometidos con ofrecer productos
                 de calidad, resistencia y durabilidad. Realizamos envíos a nivel nacional, llevando confianza y calidad a
                 toda Colombia.
             </p>

@@ -26,6 +26,7 @@ Route::get('/catalogo', [SiteController::class, 'catalog'])->name('site.catalog'
 Route::get('/catalogo/{categoriaId}-{slug}', [SiteController::class, 'catalog'])->name('site.catalog.category');
 Route::get('/producto/{id}-{slug}', [SiteController::class, 'product'])->name('site.product');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('site.sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('site.robots');
 Route::get('/feed.xml', [SitemapController::class, 'feed'])->name('site.feed');
 Route::middleware('auth')->group(function () {
     Route::post('/vendedor/pedido/agregar', [SiteController::class, 'addToCart'])->name('site.seller.add');

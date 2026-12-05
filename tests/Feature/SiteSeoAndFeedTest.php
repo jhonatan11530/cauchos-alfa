@@ -187,4 +187,79 @@ class SiteSeoAndFeedTest extends TestCase
         $customItemG = $customXml->channel->item[0]->children('http://base.google.com/ns/1.0');
         $this->assertSame('25000.50 COP', (string) $customItemG->price);
     }
+
+    public function test_sitemap_includes_active_products_with_images_and_invalidates_cache_on_changes(): void
+    {
+        $category = $this->createCategory(['name' => 'Llantas Moto']);
+        $activeProduct = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Llanta Urbana 90/90-18',
+            'reference' => 'LL-URB-18',
+            'image_path' => 'products/llanta-urbana.webp',
+            'availability' => 'disponible',
+            'is_active' => true,
+        ]);
+        $inactiveProduct = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Llanta Oculta Inactiva',
+            'reference' => 'LL-INAC',
+            'availability' => 'agotado',
+            'is_active' => false,
+        ]);
+
+        $response = $this->get('/sitemap.xml');
+        $response->assertOk();
+        $content = $response->getContent();
+
+        $expectedUrl = route('site.product', ['slug' => 'llanta-urbana-9090-18', 'id' => $activeProduct->id]);
+        $excludedUrl = route('site.product', ['slug' => 'llanta-oculta-inactiva', 'id' => $inactiveProduct->id]);
+
+        $this->assertStringContainsString($expectedUrl, $content);
+        $this->assertStringNotContainsString($excludedUrl, $content);
+        $this->assertStringContainsString('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"', $content);
+        $this->assertStringContainsString('products/llanta-urbana.webp', $content);
+
+        // Validar que sea XML bien formado incluyendo el namespace image
+        libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($content);
+        libxml_clear_errors();
+        $this->assertNotFalse($xml);
+
+        // Crear un nuevo producto debe invalidar la caché automáticamente
+        $newProduct = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Buje Nuevo Cache',
+            'reference' => 'BUJ-99',
+            'availability' => 'disponible',
+            'is_active' => true,
+        ]);
+
+        $refreshedContent = $this->get('/sitemap.xml')->getContent();
+        $this->assertStringContainsString(
+            route('site.product', ['slug' => 'buje-nuevo-cache', 'id' => $newProduct->id]),
+            $refreshedContent
+        );
+    }
+
+    public function test_robots_txt_returns_absolute_sitemap_url_and_blocks_private_routes(): void
+    {
+        $response = $this->get('/robots.txt');
+        $response->assertOk();
+        $this->assertStringContainsString('text/plain', $response->headers->get('Content-Type') ?? '');
+
+        $body = $response->getContent();
+        $this->assertStringContainsString('Sitemap: '.route('site.sitemap'), $body);
+        $this->assertMatchesRegularExpression('/^Sitemap:\s*https?:\/\//m', $body);
+        $this->assertStringContainsString('Disallow: /login', $body);
+        $this->assertStringContainsString('Disallow: /dashboard', $body);
+        $this->assertStringContainsString('Disallow: /productos', $body);
+    }
+
+    public function test_public_layout_includes_sitemap_and_rss_discovery_links(): void
+    {
+        $response = $this->get(route('site.home'));
+        $response->assertOk();
+        $response->assertSee('<link rel="sitemap" type="application/xml" title="Sitemap" href="'.route('site.sitemap').'">', false);
+        $response->assertSee('<link rel="alternate" type="application/rss+xml" title="Catálogo Cauchos Alfa" href="'.route('site.feed').'">', false);
+    }
 }

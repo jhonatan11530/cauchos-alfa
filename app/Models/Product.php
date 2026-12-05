@@ -31,6 +31,12 @@ class Product extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saved(static fn () => \App\Http\Controllers\SitemapController::clearCache());
+        static::deleted(static fn () => \App\Http\Controllers\SitemapController::clearCache());
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

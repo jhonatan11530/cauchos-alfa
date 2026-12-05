@@ -14,6 +14,8 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="{{ asset('img/hero-bike.png') }}">
     <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ route('site.sitemap') }}">
+    <link rel="alternate" type="application/rss+xml" title="Catálogo Cauchos Alfa" href="{{ route('site.feed') }}">
     <link rel="shortcut icon" href="{{ asset('img/favicon.ico') }}" type="image/x-icon">
 
     @yield('schema')

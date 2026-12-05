@@ -68,6 +68,9 @@
                                 <button type="button" id="btnGeminiExtension" class="btn btn-primary font-weight-bold ml-md-2" onclick="generateWithGeminiExtension()">
                                     <i class="fab fa-google mr-1"></i> Generar todas con Gemini Pro (Automático)
                                 </button>
+                                <button type="button" id="btnChatGPTExtension" class="btn btn-dark font-weight-bold ml-md-2" onclick="generateWithChatGPTExtension()">
+                                    <i class="fas fa-robot mr-1"></i> Generar imagenes con ChatGPT (Automatico)
+                                </button>
                             </div>
                             <div id="enhanceAllStatus" class="mt-2 text-primary small d-none font-weight-bold">
                                 <span class="spinner-border spinner-border-sm mr-1"></span>
@@ -76,6 +79,10 @@
                             <div id="geminiExtensionStatus" class="mt-2 text-primary small d-none font-weight-bold">
                                 <span class="spinner-border spinner-border-sm mr-1"></span>
                                 <span id="geminiExtensionStatusText">Procesando imágenes...</span>
+                            </div>
+                            <div id="chatgptExtensionStatus" class="mt-2 text-dark small d-none font-weight-bold">
+                                <span class="spinner-border spinner-border-sm mr-1"></span>
+                                <span id="chatgptExtensionStatusText">Procesando imágenes...</span>
                             </div>
                         </div>
                         @endif
@@ -125,8 +132,12 @@
                             <textarea name="features" class="form-control">{{ old('features', $product->features) }}</textarea>
                         </div>
                     </div>
-                    <div class="form-group"><label><input type="checkbox" name="is_active" value="1"
-                                {{ old('is_active', $product->is_active ?? true) ? 'checked' : '' }}> Activo</label></div>
+                    <div class="form-group d-flex flex-wrap align-items-center gap-4">
+                        <label class="mb-0 mr-4"><input type="checkbox" name="is_active" value="1"
+                                {{ old('is_active', $product->is_active ?? true) ? 'checked' : '' }}> Activo</label>
+                        <label class="mb-0"><input type="checkbox" name="is_featured" value="1"
+                                {{ old('is_featured', $product->is_featured ?? false) ? 'checked' : '' }}> Destacado en página principal (Cauchos Destacadas)</label>
+                    </div>
                     <button type="submit" id="btnSubmitProduct" class="btn btn-primary">Guardar</button>
                     <a href="{{ route('productos.index') }}" class="btn btn-secondary">Cancelar</a>
                 </form>
@@ -1769,6 +1780,14 @@
         return !!document.getElementById('__cauchos_gemini_bridge_installed__');
     }
 
+    function isExtensionProviderSupported(provider) {
+        const marker = document.getElementById('__cauchos_gemini_bridge_installed__');
+        if (!marker) return false;
+        if (provider === 'gemini') return true;
+        const providersAttr = (marker.getAttribute('data-providers') || '').toLowerCase();
+        return providersAttr.split(',').map(p => p.trim()).includes(provider);
+    }
+
     function collectAllProductImages() {
         const items = [];
 
@@ -1860,7 +1879,7 @@
             throw new Error('No se pudo obtener datos de la imagen: ' + item.label);
         }
 
-        // Enviar la imagen 100% completa a Gemini sin ningún recorte
+        // Enviar la imagen 100% completa al proveedor IA sin ningún recorte
         return base64;
     }
 
@@ -1870,7 +1889,14 @@
 
     window.buildGeminiStudioPrompt = buildGeminiStudioPrompt;
 
-    function runGeminiGenerationBridge(promptText, productId, imageBase64, jobId, isLast, onStepStatus) {
+    function runExtensionProviderBridge(provider, promptText, productId, imageBase64, jobId, isLast, onStepStatus) {
+        const isChatGPT = provider === 'chatgpt';
+        const statusType = isChatGPT ? 'CAUCHOS_CHATGPT_STATUS' : 'CAUCHOS_GEMINI_STATUS';
+        const successType = isChatGPT ? 'CAUCHOS_CHATGPT_SUCCESS' : 'CAUCHOS_GEMINI_SUCCESS';
+        const errorType = isChatGPT ? 'CAUCHOS_CHATGPT_ERROR' : 'CAUCHOS_GEMINI_ERROR';
+        const providerLabel = isChatGPT ? 'ChatGPT Web' : 'Gemini Web';
+        const timeoutMs = isChatGPT ? 195000 : 140000;
+
         return new Promise((resolve, reject) => {
             let settled = false;
 
@@ -1878,76 +1904,109 @@
                 if (event.source !== window || !event.data || typeof event.data !== 'object') return;
 
                 if (event.data.productId == productId && event.data.jobId == jobId) {
-                    if (event.data.type === 'CAUCHOS_GEMINI_STATUS') {
+                    if (event.data.type === statusType) {
                         if (onStepStatus) onStepStatus(event.data.status);
-                    } else if (event.data.type === 'CAUCHOS_GEMINI_SUCCESS') {
+                    } else if (event.data.type === successType) {
                         if (settled) return;
                         settled = true;
                         window.removeEventListener('message', onMsg);
                         resolve(event.data.imageBase64);
-                    } else if (event.data.type === 'CAUCHOS_GEMINI_ERROR') {
+                    } else if (event.data.type === errorType) {
                         if (settled) return;
                         settled = true;
                         window.removeEventListener('message', onMsg);
-                        reject(new Error(event.data.error || 'Fallo en Gemini Web'));
+                        reject(new Error(event.data.error || `Fallo en ${providerLabel}`));
                     }
                 }
             };
 
             window.addEventListener('message', onMsg);
 
-            window.postMessage({
-                type: 'CAUCHOS_START_GEMINI_AUTOMATION',
-                prompt: promptText,
-                productId: productId,
-                jobId: jobId,
-                imageBase64: imageBase64,
-                isLast: isLast
-            }, '*');
+            const payload = isChatGPT
+                ? {
+                    type: 'CAUCHOS_START_CHATGPT_AUTOMATION',
+                    prompt: promptText,
+                    productId: productId,
+                    jobId: jobId,
+                    imageBase64: imageBase64,
+                    isLast: isLast
+                }
+                : {
+                    type: 'CAUCHOS_START_GEMINI_AUTOMATION',
+                    prompt: promptText,
+                    productId: productId,
+                    jobId: jobId,
+                    imageBase64: imageBase64,
+                    isLast: isLast
+                };
 
-            // Timeout por imagen individual: 140s
+            window.postMessage(payload, '*');
+
             setTimeout(() => {
                 if (!settled) {
                     settled = true;
                     window.removeEventListener('message', onMsg);
-                    reject(new Error('Tiempo de espera agotado (140s) en Gemini Web'));
+                    reject(new Error(`Tiempo de espera agotado (${Math.round(timeoutMs / 1000)}s) en ${providerLabel}`));
                 }
-            }, 140000);
+            }, timeoutMs);
         });
     }
 
-    window.generateWithGeminiExtension = async function() {
-        const btn = document.getElementById('btnGeminiExtension');
-        const statusDiv = document.getElementById('geminiExtensionStatus');
-        const statusText = document.getElementById('geminiExtensionStatusText');
+    function showExtensionRequiredModal(needsReloadForChatGPT = false) {
+        const downloadUrl = @json(route('productos.extension.download'));
+        const extensionPath = "extension-gemini-bridge";
+        const title = needsReloadForChatGPT
+            ? 'Actualiza o Recarga la Extensión'
+            : 'Extensión de Chrome Requerida';
+        const intro = needsReloadForChatGPT
+            ? 'Tu extensión instalada aún no incluye soporte para <b>ChatGPT</b>. Descarga la última versión o haz clic en <b>Recargar</b> en <code>chrome://extensions/</code>:'
+            : 'Para conectar automáticamente con <b>Google Gemini Pro</b> y <b>ChatGPT</b> sin pagar APIs, instala la extensión:';
+
+        if (window.Swal) {
+            Swal.fire({
+                icon: 'info',
+                title: title,
+                html: `${intro}<br><br>
+                <div class="mb-2">
+                    <a href="${downloadUrl}" class="btn btn-sm btn-primary font-weight-bold">
+                        <i class="fas fa-download mr-1"></i> Descargar Extensión (.zip)
+                    </a>
+                </div>
+                <ol style="text-align: left; font-size: 13px;">
+                    <li>Descomprime el archivo <code>.zip</code> descargado.</li>
+                    <li>Abre <b>chrome://extensions/</b> en una pestaña.</li>
+                    <li>Activa <b>Modo de desarrollador</b> (arriba a la derecha).</li>
+                    <li>Haz clic en <b>"Cargar descomprimida"</b> (o <b>Recargar</b> si ya estaba instalada) y selecciona la carpeta extraída (<code>${extensionPath}</code>).</li>
+                </ol>`,
+                confirmButtonText: 'Entendido'
+            });
+        } else if (window.toastr) {
+            toastr.info('Descarga o recarga la extensión desde Productos -> Descargar Extensión (.zip)', title, { timeOut: 15000 });
+        }
+    }
+
+    async function runExtensionBatchAutomation(provider) {
+        const isChatGPT = provider === 'chatgpt';
+        const providerDisplay = isChatGPT ? 'ChatGPT' : 'Gemini Pro';
+        const btn = document.getElementById(isChatGPT ? 'btnChatGPTExtension' : 'btnGeminiExtension');
+        const otherBtn = document.getElementById(isChatGPT ? 'btnGeminiExtension' : 'btnChatGPTExtension');
+        const statusDiv = document.getElementById(isChatGPT ? 'chatgptExtensionStatus' : 'geminiExtensionStatus');
+        const statusText = document.getElementById(isChatGPT ? 'chatgptExtensionStatusText' : 'geminiExtensionStatusText');
         const productId = '{{ $product->id ?? "" }}';
         const csrf = '{{ csrf_token() }}';
 
         if (!productId) {
-            if (window.toastr) toastr.warning('Debes guardar el producto primero antes de generar con Gemini.');
+            if (window.toastr) toastr.warning(`Debes guardar el producto primero antes de generar con ${providerDisplay}.`);
             return;
         }
 
-        // 1. Verificar si la extensión de Chrome está instalada
         if (!isGeminiExtensionInstalled()) {
-            const extensionPath = "e:\\xampp\\htdocs\\cauchos-alfa\\extension-gemini-bridge";
-            if (window.Swal) {
-                Swal.fire({
-                    icon: 'info',
-                    title: 'Extensión de Chrome Requerida',
-                    html: `Para conectar automáticamente con tu cuenta <b>Google Gemini Pro</b> sin pagar APIs, carga la extensión:<br><br>
-                    <ol style="text-align: left; font-size: 13px;">
-                        <li>Abre <b>chrome://extensions/</b> en una pestaña.</li>
-                        <li>Activa <b>Modo de desarrollador</b> (arriba a la derecha).</li>
-                        <li>Haz clic en <b>"Cargar descomprimida"</b>.</li>
-                        <li>Selecciona la carpeta: <br><code style="font-size: 11px; background:#eee; padding:2px 4px; border-radius:3px;">${extensionPath}</code></li>
-                    </ol>
-                    <small class="text-muted">¡Solo se hace una vez y queda 100% automático para siempre!</small>`,
-                    confirmButtonText: 'Entendido'
-                });
-            } else if (window.toastr) {
-                toastr.info('Carga la extensión desde ' + extensionPath, 'Extensión Requerida', { timeOut: 15000 });
-            }
+            showExtensionRequiredModal(false);
+            return;
+        }
+
+        if (!isExtensionProviderSupported(provider)) {
+            showExtensionRequiredModal(true);
             return;
         }
 
@@ -1959,17 +2018,17 @@
 
         const originalText = btn.innerHTML;
         btn.disabled = true;
+        if (otherBtn) otherBtn.disabled = true;
         btn.innerHTML = `<span class="spinner-border spinner-border-sm mr-1"></span> Procesando...`;
 
         if (statusDiv) {
             statusDiv.classList.remove('d-none', 'text-danger', 'text-success');
-            statusDiv.classList.add('text-primary');
-            statusText.textContent = `Procesando imágenes 1 de ${items.length}...`;
+            statusDiv.classList.add(isChatGPT ? 'text-dark' : 'text-primary');
+            statusText.textContent = `Procesando imágenes 1 de ${items.length} con ${providerDisplay}...`;
         }
 
         const promptText = buildGeminiStudioPrompt();
         let successCount = 0;
-        let failCount = 0;
 
         try {
             setProcessingState(true, 'Procesando imágenes...');
@@ -1977,9 +2036,9 @@
             for (let i = 0; i < items.length; i++) {
                 const item = items[i];
                 const isLast = (i === items.length - 1);
-                const prefix = `[${i + 1}/${items.length} - ${item.label}]`;
+                const prefix = `[${providerDisplay} ${i + 1}/${items.length} - ${item.label}]`;
 
-                statusText.textContent = `Procesando imágenes ${i + 1} de ${items.length}...`;
+                statusText.textContent = `Procesando imágenes ${i + 1} de ${items.length} con ${providerDisplay}...`;
                 if (item.statusEl) {
                     item.statusEl.classList.remove('text-success', 'text-danger');
                     item.statusEl.classList.add('text-primary');
@@ -1996,36 +2055,34 @@
                         item.statusEl.classList.add('text-danger');
                         item.statusEl.textContent = 'Error al leer imagen';
                     }
-                    failCount++;
                     continue;
                 }
 
                 try {
-                    // Generar en Gemini Web
-                    const geminiBase64 = await runGeminiGenerationBridge(
+                    const generatedBase64 = await runExtensionProviderBridge(
+                        provider,
                         promptText,
                         productId,
                         imageBase64,
                         item.jobId,
                         isLast,
-                        () => {
-                            statusText.textContent = `Procesando imágenes ${i + 1} de ${items.length}...`;
+                        (stepMsg) => {
+                            statusText.textContent = `[${i + 1}/${items.length}] ${stepMsg || `Procesando con ${providerDisplay}...`}`;
                             if (item.statusEl) item.statusEl.textContent = 'Procesando...';
                         }
                     );
 
-                    // Aislar objeto con IA local (Transformers.js RMBG-1.4)
-                    const resBlob = await (await fetch(geminiBase64)).blob();
-                    const rawGeminiFile = new File([resBlob], `gemini_${item.type}_${item.id}.jpg`, { type: 'image/jpeg' });
+                    const resBlob = await (await fetch(generatedBase64)).blob();
+                    const rawGeneratedFile = new File([resBlob], `${provider}_${item.type}_${item.id}.jpg`, { type: 'image/jpeg' });
 
                     let localResult = null;
                     try {
-                        localResult = await processImageToStudioWhite(rawGeminiFile, null, 'gemini');
+                        localResult = await processImageToStudioWhite(rawGeneratedFile, null, 'gemini');
                     } catch (rmbgErr) {
-                        console.warn(`${prefix} RMBG-1.4 local no disponible, usando imagen directa de Gemini:`, rmbgErr);
+                        console.warn(`${prefix} RMBG-1.4 local no disponible, usando imagen directa:`, rmbgErr);
                         localResult = {
-                            file: rawGeminiFile,
-                            previewUrl: geminiBase64,
+                            file: rawGeneratedFile,
+                            previewUrl: generatedBase64,
                             processed: false
                         };
                     }
@@ -2047,7 +2104,6 @@
                             throw new Error(uploadJson.message || `Error HTTP ${uploadRes.status} al guardar imagen principal`);
                         }
 
-                        // Generar flyer publicitario institucional oficial
                         const productNameInput = document.querySelector('input[name="name"]');
                         const productName = (productNameInput ? productNameInput.value : '') || 'PRODUCTO';
                         const flyerFile = await aplicarPlantilla(isolatedFile, productName);
@@ -2066,12 +2122,13 @@
                             throw new Error(flyerJson.message || `Error HTTP ${flyerRes.status} al guardar flyer`);
                         }
 
-                        // Actualizar visiblemente la sección Imagen Principal
                         if (mainPreviewImg) mainPreviewImg.src = localResult.previewUrl;
-                        if (mainFileName) mainFileName.textContent = 'gemini_enhanced.jpg (Guardada en catálogo)';
+                        if (mainFileName) mainFileName.textContent = `${provider}_enhanced.webp (Guardada en catálogo)`;
                         if (mainBadge) {
                             mainBadge.className = 'badge badge-success mb-1';
-                            mainBadge.innerHTML = '<i class="fab fa-google mr-1"></i> Mejorada con Gemini Pro (Fondo Blanco)';
+                            mainBadge.innerHTML = isChatGPT
+                                ? '<i class="fas fa-robot mr-1"></i> Mejorada con ChatGPT (Fondo Blanco)'
+                                : '<i class="fab fa-google mr-1"></i> Mejorada con Gemini Pro (Fondo Blanco)';
                         }
                         if (mainPreviewArea) {
                             mainPreviewArea.classList.remove('d-none');
@@ -2079,7 +2136,6 @@
                         }
                         if (mainInput) mainInput.value = '';
 
-                        // Actualizar miniatura del catálogo
                         const mainImg = document.getElementById('existing_main_img');
                         if (mainImg) {
                             if (flyerJson.success && flyerJson.path) {
@@ -2096,7 +2152,6 @@
                             item.statusEl.textContent = '¡Actualizada!';
                         }
                     } else {
-                        // Galería: Aplicar plantilla institucional al igual que en la imagen principal
                         const productNameInput = document.querySelector('input[name="name"]');
                         const productName = (productNameInput ? productNameInput.value : '') || 'PRODUCTO';
                         const galleryFlyerFile = await aplicarPlantilla(isolatedFile, productName);
@@ -2129,7 +2184,6 @@
 
                     successCount++;
 
-                    // Pequeña pausa antes de procesar la siguiente imagen para que Gemini Web esté completamente listo
                     if (!isLast) {
                         await new Promise(r => setTimeout(r, 2500));
                     }
@@ -2141,7 +2195,6 @@
                         item.statusEl.classList.add('text-danger');
                         item.statusEl.textContent = 'Error: ' + err.message;
                     }
-                    failCount++;
                     if (window.toastr) {
                         toastr.warning(`Error en ${item.label}: ${err.message}`);
                     }
@@ -2153,20 +2206,20 @@
 
             if (successCount > 0) {
                 statusText.textContent = '¡Imágenes actualizadas!';
-                statusDiv.classList.remove('text-primary', 'text-danger');
+                statusDiv.classList.remove('text-primary', 'text-dark', 'text-danger');
                 statusDiv.classList.add('text-success');
                 if (window.toastr) {
                     toastr.success('¡Imágenes actualizadas!');
                 }
             } else {
                 statusText.textContent = 'No se pudo completar el procesamiento de las imágenes.';
-                statusDiv.classList.remove('text-primary', 'text-success');
+                statusDiv.classList.remove('text-primary', 'text-dark', 'text-success');
                 statusDiv.classList.add('text-danger');
             }
 
         } catch (globalErr) {
-            console.error('Error general en generateWithGeminiExtension:', globalErr);
-            statusDiv.classList.remove('text-primary');
+            console.error(`Error general en ${providerDisplay}:`, globalErr);
+            statusDiv.classList.remove('text-primary', 'text-dark');
             statusDiv.classList.add('text-danger');
             statusText.textContent = 'Error: ' + globalErr.message;
             if (window.toastr) toastr.error('Error: ' + globalErr.message);
@@ -2174,7 +2227,16 @@
             setProcessingState(false);
             btn.innerHTML = originalText;
             btn.disabled = false;
+            if (otherBtn) otherBtn.disabled = false;
         }
+    }
+
+    window.generateWithGeminiExtension = async function() {
+        return runExtensionBatchAutomation('gemini');
+    };
+
+    window.generateWithChatGPTExtension = async function() {
+        return runExtensionBatchAutomation('chatgpt');
     };
 
     // Validación con jQuery Validate y guardia de procesamiento de imágenes con IA

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Catalog;
 use App\Models\Product;
+use App\Services\WebpImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -300,7 +301,9 @@ class CatalogController extends Controller
 
     private function storeLogo(Request $request): ?string
     {
-        return $request->hasFile('logo') ? $request->file('logo')->store('catalogs', 'public') : null;
+        return $request->hasFile('logo')
+            ? app(WebpImageService::class)->storeAsWebp($request->file('logo'), 'catalogs')
+            : null;
     }
 
     private function syncProducts(Catalog $catalog, array $productIds): void

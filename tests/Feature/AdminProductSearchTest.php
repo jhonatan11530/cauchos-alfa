@@ -224,8 +224,75 @@ class AdminProductSearchTest extends TestCase
         $response->assertOk();
         $response->assertViewHas('clients', fn ($c) => $c->contains('id', $client1->id) && ! $c->contains('id', $client2->id));
 
-        // No debe mostrar el selector de categoría en la vista de clientes
+        // No debe mostrar el selector de categoría ni los de disponibilidad/estado en la vista de clientes
         $response->assertDontSee('name="category_id"', false);
+        $response->assertDontSee('name="availability"', false);
+        $response->assertDontSee('name="is_active"', false);
         $response->assertDontSee('Todas las categorías');
+    }
+
+    /** Caso positivo: filtra productos por disponibilidad y por estado activo/inactivo */
+    public function test_filtrado_por_disponibilidad_y_estado_activo(): void
+    {
+        $cat = $this->createCategory(['name' => 'Llantas']);
+
+        $activeAvailable = $this->createProduct($cat, [
+            'name' => 'Prod Activo Disponible',
+            'availability' => 'disponible',
+            'is_active' => true,
+        ]);
+        $activeOutOfStock = $this->createProduct($cat, [
+            'name' => 'Prod Activo Agotado',
+            'availability' => 'agotado',
+            'is_active' => true,
+        ]);
+        $inactiveAvailable = $this->createProduct($cat, [
+            'name' => 'Prod Inactivo Disponible',
+            'availability' => 'disponible',
+            'is_active' => false,
+        ]);
+        $inactiveOrder = $this->createProduct($cat, [
+            'name' => 'Prod Inactivo Bajo Pedido',
+            'availability' => 'bajo pedido',
+            'is_active' => false,
+        ]);
+
+        // 1. Filtro por disponibilidad = agotado
+        $resAvail = $this->actingAs($this->admin)->get(route('productos.index', ['availability' => 'agotado']));
+        $resAvail->assertOk();
+        $resAvail->assertSee('name="availability"', false);
+        $resAvail->assertSee('name="is_active"', false);
+        $resAvail->assertViewHas('products', fn (LengthAwarePaginator $p) => $p->contains('id', $activeOutOfStock->id)
+            && ! $p->contains('id', $activeAvailable->id)
+            && ! $p->contains('id', $inactiveAvailable->id));
+
+        // 2. Filtro por estado = inactivo (0)
+        $resInactive = $this->actingAs($this->admin)->get(route('productos.index', ['is_active' => '0']));
+        $resInactive->assertOk();
+        $resInactive->assertViewHas('products', fn (LengthAwarePaginator $p) => $p->contains('id', $inactiveAvailable->id)
+            && $p->contains('id', $inactiveOrder->id)
+            && ! $p->contains('id', $activeAvailable->id));
+
+        // 3. Filtro combinado: categoría + disponibilidad + activo
+        $resCombined = $this->actingAs($this->admin)->get(route('productos.index', [
+            'category_id' => $cat->id,
+            'availability' => 'disponible',
+            'is_active' => '1',
+        ]));
+        $resCombined->assertOk();
+        $resCombined->assertViewHas('products', fn (LengthAwarePaginator $p) => $p->contains('id', $activeAvailable->id)
+            && ! $p->contains('id', $inactiveAvailable->id)
+            && ! $p->contains('id', $activeOutOfStock->id));
+
+        // 4. Exportación CSV respeta también is_active y availability
+        $csvRes = $this->actingAs($this->admin)->get(route('export.products', [
+            'category_id' => $cat->id,
+            'availability' => 'disponible',
+            'is_active' => '0',
+        ]));
+        $csvRes->assertOk();
+        $csvContent = $csvRes->streamedContent();
+        $this->assertStringContainsString('Prod Inactivo Disponible', $csvContent);
+        $this->assertStringNotContainsString('Prod Activo Disponible', $csvContent);
     }
 }

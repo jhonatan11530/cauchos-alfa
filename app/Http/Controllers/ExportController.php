@@ -74,6 +74,9 @@ class ExportController extends Controller
             ->when($request->filled('availability'), function ($q) use ($request) {
                 $q->where('availability', $request->input('availability'));
             })
+            ->when($request->filled('is_active') && in_array((string) $request->input('is_active'), ['0', '1'], true), function ($q) use ($request) {
+                $q->where('is_active', (string) $request->input('is_active') === '1');
+            })
             ->orderBy('name');
 
         $headers = ['ID', 'Nombre', 'Referencia', 'Categoría', 'Disponibilidad', 'Estado', 'Descripción', 'Características', 'Fecha Registro'];

@@ -5,20 +5,30 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Services\WebpImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductController extends Controller
 {
     public function index(Request $request): View
     {
         $categories = Category::orderBy('name')->get();
+        $availabilityOptions = ['disponible', 'agotado', 'bajo pedido'];
 
         $products = Product::with(['category', 'images'])
             ->when($request->filled('category_id'), function ($query) use ($request) {
                 $query->where('category_id', $request->input('category_id'));
+            })
+            ->when($request->filled('availability') && in_array($request->input('availability'), $availabilityOptions, true), function ($query) use ($request) {
+                $query->where('availability', $request->input('availability'));
+            })
+            ->when($request->filled('is_active') && in_array((string) $request->input('is_active'), ['0', '1'], true), function ($query) use ($request) {
+                $query->where('is_active', (string) $request->input('is_active') === '1');
             })
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = '%'.$request->string('q').'%';
@@ -32,6 +42,8 @@ class ProductController extends Controller
         return view('admin.products.index', [
             'products' => $products->paginate(10)->withQueryString(),
             'categories' => $categories,
+            'availabilityOptions' => $availabilityOptions,
+            'showStatusFilter' => true,
         ]);
     }
 
@@ -44,6 +56,7 @@ class ProductController extends Controller
     {
         $data = $this->validatedData($request);
         $data['is_active'] = $request->boolean('is_active');
+        $data['is_featured'] = $request->boolean('is_featured');
         $data['image_path'] = $this->storeImage($request);
         $product = Product::create($data);
         $this->storeImages($request, $product);
@@ -60,6 +73,7 @@ class ProductController extends Controller
     {
         $data = $this->validatedData($request);
         $data['is_active'] = $request->boolean('is_active');
+        $data['is_featured'] = $request->boolean('is_featured');
 
         if ($path = $this->storeImage($request)) {
             $data['image_path'] = $path;
@@ -85,6 +99,77 @@ class ProductController extends Controller
         $producto->update(['is_active' => ! $producto->is_active]);
 
         return back()->with('success', 'Estado del producto actualizado.');
+    }
+
+    public function toggleFeatured(Product $producto): RedirectResponse
+    {
+        $producto->update(['is_featured' => ! $producto->is_featured]);
+
+        return back()->with('success', $producto->is_featured
+            ? 'Producto marcado como destacado en la página principal.'
+            : 'Producto retirado de Cauchos Destacadas.');
+    }
+
+    public function downloadExtension(): BinaryFileResponse|RedirectResponse
+    {
+        $extensionDir = base_path('extension-gemini-bridge');
+        if (! is_dir($extensionDir)) {
+            return back()->with('error', 'No se encontró la carpeta de la extensión.');
+        }
+
+        $tmpDir = storage_path('app/temp-extensions');
+        if (! is_dir($tmpDir)) {
+            @mkdir($tmpDir, 0755, true);
+        }
+
+        $zipBase = $tmpDir.DIRECTORY_SEPARATOR.'ext_'.Str::random(16);
+        $zipPath = $zipBase.'.zip';
+
+        $files = [];
+        $normalizedDir = rtrim(str_replace('\\', '/', $extensionDir), '/').'/';
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($extensionDir, \FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $fileInfo) {
+            if (! $fileInfo->isFile()) {
+                continue;
+            }
+            $basename = $fileInfo->getBasename();
+            if (in_array($basename, ['.DS_Store', 'Thumbs.db'], true)) {
+                continue;
+            }
+            $normalizedFile = str_replace('\\', '/', $fileInfo->getPathname());
+            $relative = str_starts_with($normalizedFile, $normalizedDir)
+                ? substr($normalizedFile, strlen($normalizedDir))
+                : $basename;
+            $files[$relative] = $fileInfo->getRealPath();
+        }
+
+        if (empty($files)) {
+            return back()->with('error', 'La extensión no contiene archivos para descargar.');
+        }
+
+        if (class_exists(\ZipArchive::class)) {
+            $zip = new \ZipArchive;
+            if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+                return back()->with('error', 'No se pudo crear el archivo ZIP de la extensión.');
+            }
+            foreach ($files as $relative => $realPath) {
+                $zip->addFile($realPath, $relative);
+            }
+            $zip->close();
+        } else {
+            $phar = new \PharData($zipPath, 0, null, \Phar::ZIP);
+            foreach ($files as $relative => $realPath) {
+                $phar->addFile($realPath, $relative);
+            }
+        }
+
+        return response()
+            ->download($zipPath, 'cauchos-alfa-extension-ia.zip', [
+                'Content-Type' => 'application/zip',
+            ])
+            ->deleteFileAfterSend(true);
     }
 
     public function forceDelete(Product $producto): RedirectResponse
@@ -140,11 +225,13 @@ class ProductController extends Controller
 
     private function storeImage(Request $request): ?string
     {
-        return $request->hasFile('image') ? $request->file('image')->store('products', 'public') : null;
+        return $request->hasFile('image')
+            ? app(WebpImageService::class)->storeAsWebp($request->file('image'), 'products')
+            : null;
     }
 
     /**
-     * Guarda cada archivo del input múltiple "images[]" en product_images.
+     * Guarda cada archivo del input múltiple "images[]" en product_images en formato WebP (75%).
      */
     private function storeImages(Request $request, Product $product): void
     {
@@ -152,11 +239,12 @@ class ProductController extends Controller
             return;
         }
 
+        $webpService = app(WebpImageService::class);
         $sortOrder = (int) $product->images()->max('sort_order');
 
         foreach ($request->file('images') as $file) {
             $product->images()->create([
-                'path' => $file->store('products', 'public'),
+                'path' => $webpService->storeAsWebp($file, 'products'),
                 'sort_order' => ++$sortOrder,
             ]);
         }
@@ -187,7 +275,7 @@ class ProductController extends Controller
         }
 
         $producto->update([
-            'image_path' => $request->file('image')->store('products', 'public'),
+            'image_path' => app(WebpImageService::class)->storeAsWebp($request->file('image'), 'products'),
             'flyer_path' => null,
         ]);
 
@@ -207,7 +295,9 @@ class ProductController extends Controller
             Storage::disk('public')->delete($producto->flyer_path);
         }
 
-        $producto->update(['flyer_path' => $request->file('flyer')->store('products/flyers', 'public')]);
+        $producto->update([
+            'flyer_path' => app(WebpImageService::class)->storeAsWebp($request->file('flyer'), 'products/flyers'),
+        ]);
 
         return response()->json([
             'success' => true,
@@ -238,7 +328,9 @@ class ProductController extends Controller
 
         Storage::disk('public')->delete($imagen->path);
 
-        $imagen->update(['path' => $request->file('image')->store('products', 'public')]);
+        $imagen->update([
+            'path' => app(WebpImageService::class)->storeAsWebp($request->file('image'), 'products'),
+        ]);
 
         $this->sweepOrphanedImages();
 

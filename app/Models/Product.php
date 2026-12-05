@@ -20,12 +20,14 @@ class Product extends Model
         'features',
         'availability',
         'is_active',
+        'is_featured',
     ];
 
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
+            'is_featured' => 'boolean',
         ];
     }
 
@@ -87,12 +89,12 @@ class Product extends Model
     }
 
     /**
-     * Extensiones de imagen originales permitidas en el catálogo PDF (excluye WebP).
+     * Extensiones de imagen permitidas en el catálogo PDF (incluyendo WebP decodificable al vuelo).
      */
-    private const ALLOWED_ORIGINAL_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif'];
+    private const ALLOWED_ORIGINAL_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
     /**
-     * Determina si la ruta corresponde a una imagen original válida (no WebP).
+     * Determina si la ruta corresponde a una imagen soportada.
      */
     private function isOriginalImageSupported(?string $path): bool
     {
@@ -102,25 +104,20 @@ class Product extends Model
 
         $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
-        // Descartar explícitamente cualquier imagen WebP
-        if ($extension === 'webp') {
-            return false;
-        }
-
         return in_array($extension, self::ALLOWED_ORIGINAL_IMAGE_EXTENSIONS, true);
     }
 
     /**
-     * Obtiene la ruta relativa de la imagen original del producto (excluye terminantemente WebP).
+     * Obtiene la ruta relativa de la imagen principal del producto (o primera compatible en galería).
      */
     public function primaryImagePath(): ?string
     {
-        // 1. Usar la imagen principal si está en formato original soportado (JPG, PNG, etc.)
+        // 1. Usar la imagen principal si está en formato soportado
         if ($this->isOriginalImageSupported($this->image_path)) {
             return $this->image_path;
         }
 
-        // 2. Si la principal es WebP o nula, buscar la primera imagen original compatible en la galería
+        // 2. Si la principal es nula o no soportada, buscar la primera compatible en la galería
         foreach ($this->images as $image) {
             if ($this->isOriginalImageSupported($image->path)) {
                 return $image->path;
@@ -131,7 +128,7 @@ class Product extends Model
     }
 
     /**
-     * Obtiene el Data URI de la imagen original sin conversiones ni formatos WebP.
+     * Obtiene el Data URI de la imagen del producto compatible con DomPDF (convierte WebP al vuelo).
      */
     public function primaryImageDataUri(): ?string
     {
@@ -140,45 +137,6 @@ class Product extends Model
             return null;
         }
 
-        $fullPath = $this->resolveLocalImagePath($path);
-        if (! $fullPath) {
-            return null;
-        }
-
-        $extension = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
-        if ($extension === 'webp') {
-            return null;
-        }
-
-        $mime = mime_content_type($fullPath) ?: '';
-        if (str_contains($mime, 'webp')) {
-            return null;
-        }
-
-        $content = @file_get_contents($fullPath);
-        if ($content === false) {
-            return null;
-        }
-
-        $mime = $mime ?: ($extension === 'png' ? 'image/png' : 'image/jpeg');
-
-        return 'data:'.$mime.';base64,'.base64_encode($content);
-    }
-
-    /**
-     * Resuelve la ruta absoluta accesible en disco local para una imagen.
-     */
-    private function resolveLocalImagePath(?string $relativePath): ?string
-    {
-        if (! $relativePath) {
-            return null;
-        }
-
-        $fullPath = Storage::disk('public')->path($relativePath);
-        if (! file_exists($fullPath) || ! is_readable($fullPath)) {
-            $fullPath = public_path('storage/'.$relativePath);
-        }
-
-        return (file_exists($fullPath) && is_readable($fullPath)) ? $fullPath : null;
+        return app(\App\Services\WebpImageService::class)->toDompdfDataUri($path);
     }
 }

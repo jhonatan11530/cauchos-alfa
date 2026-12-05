@@ -65,6 +65,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('productos/{producto}/force-delete', [ProductController::class, 'forceDelete'])->name('productos.forceDelete');
 
         Route::resource('categoria', CategoryController::class);
+        Route::get('productos/extension/descargar', [ProductController::class, 'downloadExtension'])->name('productos.extension.download');
+        Route::patch('productos/{producto}/toggle-featured', [ProductController::class, 'toggleFeatured'])->name('productos.toggleFeatured');
         Route::resource('productos', ProductController::class)->except('show');
         Route::delete('productos/{producto}/imagenes/{imagen}', [ProductController::class, 'destroyImage'])
             ->middleware(EnsureUserIsAdmin::class)

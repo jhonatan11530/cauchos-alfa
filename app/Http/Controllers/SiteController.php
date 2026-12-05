@@ -24,8 +24,22 @@ class SiteController extends Controller
 {
     public function home(): View
     {
+        $featured = Product::where('is_active', true)
+            ->where('is_featured', true)
+            ->with(['category', 'images'])
+            ->latest()
+            ->get();
+
+        if ($featured->isEmpty()) {
+            $featured = Product::where('is_active', true)
+                ->with(['category', 'images'])
+                ->latest()
+                ->take(6)
+                ->get();
+        }
+
         return view('site.home', [
-            'featured' => Product::where('is_active', true)->with(['category', 'images'])->latest()->take(6)->get(),
+            'featured' => $featured,
         ]);
     }
 

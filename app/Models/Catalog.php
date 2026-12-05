@@ -114,32 +114,6 @@ class Catalog extends Model
             return null;
         }
 
-        $fullPath = Storage::disk('public')->path($this->logo_path);
-        if (! file_exists($fullPath) || ! is_readable($fullPath)) {
-            $fullPath = public_path('storage/'.$this->logo_path);
-        }
-
-        if (! file_exists($fullPath) || ! is_readable($fullPath)) {
-            return null;
-        }
-
-        $extension = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
-        if ($extension === 'webp') {
-            return null;
-        }
-
-        $mime = mime_content_type($fullPath) ?: '';
-        if (str_contains($mime, 'webp')) {
-            return null;
-        }
-
-        $content = @file_get_contents($fullPath);
-        if ($content === false) {
-            return null;
-        }
-
-        $mime = $mime ?: ($extension === 'png' ? 'image/png' : 'image/jpeg');
-
-        return 'data:'.$mime.';base64,'.base64_encode($content);
+        return app(\App\Services\WebpImageService::class)->toDompdfDataUri($this->logo_path);
     }
 }

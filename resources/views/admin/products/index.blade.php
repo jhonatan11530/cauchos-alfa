@@ -3,6 +3,9 @@
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
         <div><h2 class="text-white pb-2 fw-bold">Productos</h2><h5 class="text-white op-7 mb-2">Gestión de productos</h5></div>
         <div class="ml-md-auto py-2 py-md-0 d-flex flex-wrap gap-2">
+            <a href="{{ route('productos.extension.download') }}" class="btn btn-outline-light mr-2 mb-2 mb-md-0">
+                <i class="fas fa-puzzle-piece mr-1"></i> Descargar Extensión (.zip)
+            </a>
             <button type="button" class="btn btn-outline-light mr-2 mb-2 mb-md-0" data-toggle="modal" data-target="#importProductModal">
                 <i class="fas fa-file-import mr-1"></i> Importar CSV
             </button>
@@ -32,7 +35,7 @@
     @include('admin.partials.search')
     <div class="page-inner mt--5"><div class="card"><div class="card-body table-responsive">
         <table class="table table-head-bg-primary">
-            <thead><tr><th>Id</th><th>Nombre</th><th>Referencia</th><th>Categoría</th><th>Disponibilidad</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Id</th><th>Nombre</th><th>Referencia</th><th>Categoría</th><th>Disponibilidad</th><th>Estado</th><th>Destacado</th><th>Acciones</th></tr></thead>
             <tbody>
                 @forelse ($products as $product)
                     <tr>
@@ -43,6 +46,15 @@
                         <td>{{ $product->availability }}</td>
                         <td>{{ $product->is_active ? 'Activo' : 'Inactivo' }}</td>
                         <td>
+                            <form action="{{ route('productos.toggleFeatured', $product) }}" method="POST" class="d-inline">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn btn-xs {{ $product->is_featured ? 'btn-warning' : 'btn-outline-secondary' }}" title="Alternar en Cauchos Destacadas">
+                                    <i class="fas fa-star mr-1"></i>{{ $product->is_featured ? 'Destacado' : 'No destacado' }}
+                                </button>
+                            </form>
+                        </td>
+                        <td>
                             @include('admin.partials.actions', [
                                 'edit' => route('productos.edit', $product),
                                 'destroy' => route('productos.destroy', $product),
@@ -52,7 +64,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center">No hay productos registrados.</td></tr>
+                    <tr><td colspan="8" class="text-center">No hay productos registrados.</td></tr>
                 @endforelse
             </tbody>
         </table>

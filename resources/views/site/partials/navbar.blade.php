@@ -27,12 +27,22 @@
                                 <i class="bi bi-file-earmark-pdf"></i> Catálogo PDF
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('manuals.public.index') }}">
+                                <i class="bi bi-journal-text"></i> Manuales
+                            </a>
+                        </li>
                         <li class="nav-item ms-lg-2">
                             <form method="POST" action="{{ route('site.seller.logout') }}">@csrf
                                 <button class="nav-link btn btn-red">Salir ({{ auth()->user()->name }})</button>
                             </form>
                         </li>
                     @else
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('manuals.public.index') }}">
+                                <i class="bi bi-journal-text"></i> Manuales
+                            </a>
+                        </li>
                         <li class="nav-item ms-lg-2"><a class="nav-link btn btn-red btn-lg"
                                 href="{{ route('dashboard') }}">Panel Administrativo</a>
                         </li>

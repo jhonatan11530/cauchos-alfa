@@ -36,5 +36,6 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(OrderStatusSeeder::class);
+        $this->call(ManualSeeder::class);
     }
 }

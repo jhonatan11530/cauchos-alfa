@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DispatchSheetController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\ManualController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderStatusController;
 use App\Http\Controllers\ProductController;
@@ -52,6 +53,11 @@ Route::get('catalogos/{catalogo}/public-pdf', [CatalogController::class, 'public
     ->name('catalogos.public-pdf');
 
 Route::middleware('auth')->group(function () {
+    // Manuales para usuario final (solo usuarios autenticados)
+    Route::get('/manuales', [ManualController::class, 'publicIndex'])->name('manuals.public.index');
+    Route::get('/manuales/{manual}/ver', [ManualController::class, 'view'])->name('manuals.view');
+    Route::get('/manuales/{manual}/descargar', [ManualController::class, 'download'])->name('manuals.download');
+
     // Creacion de pedidos: permitida tambien para vendedores (debe ir antes de pedidos/{pedido})
     Route::get('pedidos/create', [OrderController::class, 'create'])->name('pedidos.create');
     Route::post('pedidos', [OrderController::class, 'store'])->name('pedidos.store');
@@ -59,6 +65,7 @@ Route::middleware('auth')->group(function () {
     // Zona administrativa (los vendedores son redirigidos al catalogo)
     Route::middleware('no-seller')->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('panel/manuales', [ManualController::class, 'adminBrowse'])->name('admin.manuals.browse');
         Route::resource('clientes', ClientController::class);
 
         // Rutas de eliminación definitiva
@@ -128,6 +135,12 @@ Route::middleware('auth')->group(function () {
             Route::get('configuracion', [SettingController::class, 'index'])->name('settings.index');
             Route::put('configuracion', [SettingController::class, 'update'])->name('settings.update');
             Route::post('configuracion/reset', [SettingController::class, 'resetPrompt'])->name('settings.reset');
+            Route::delete('admin/manuales/{manual}/force-delete', [ManualController::class, 'forceDelete'])
+                ->name('manuales.forceDelete');
+            Route::resource('admin/manuales', ManualController::class)
+                ->except('show')
+                ->parameters(['manuales' => 'manual'])
+                ->names('manuales');
         });
     });
 });

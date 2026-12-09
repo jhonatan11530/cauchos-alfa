@@ -124,6 +124,12 @@
                                     <p>Configuración</p>
                                 </a>
                             </li>
+                            <li class="nav-item {{ request()->routeIs('manuales.*') ? 'active' : '' }}">
+                                <a href="{{ route('manuales.index') }}">
+                                    <i class="fas fa-book-open"></i>
+                                    <p>Gestionar Manuales</p>
+                                </a>
+                            </li>
                         @endif
                         <li class="nav-item {{ request()->routeIs('clientes.*') ? 'active' : '' }}">
                             <a href="{{ route('clientes.index') }}">
@@ -147,6 +153,12 @@
                             <a href="{{ route('catalogos.index') }}">
                                 <i class="fas fa-book"></i>
                                 <p>Catálogos</p>
+                            </a>
+                        </li>
+                        <li class="nav-item {{ request()->routeIs('admin.manuals.browse') ? 'active' : '' }}">
+                            <a href="{{ route('admin.manuals.browse') }}">
+                                <i class="fas fa-question-circle"></i>
+                                <p>Manuales</p>
                             </a>
                         </li>
                     </ul>

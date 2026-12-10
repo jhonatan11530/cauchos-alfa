@@ -192,10 +192,11 @@ class ManualSeeder extends Seeder
                         'heading' => 'Cómo buscar productos en el Catálogo',
                         'steps' => [
                             'En la barra superior, presiona "Catálogo".',
-                            'En la parte de arriba verás la lista de Categorías (en botones redondeados). Si hay muchas categorías, usa la casilla "Buscar categoría..." para encontrar rápidamente la que necesitas (por ejemplo, escribe "Moto" o "Bicicleta").',
-                            'Haz clic en el botón de una categoría para ver solo esos productos, o toca "Todos" para volver a ver el catálogo completo.',
+                            'En la parte de arriba verás las Categorías (en botones redondeados). Haz clic en una categoría para ver solo esos productos, o toca "Todos" para buscar en todo el catálogo.',
+                            'Justo encima de los productos verás el buscador ("Buscar producto por nombre, referencia..."). Escribe allí el nombre del producto, su código de referencia o una palabra de su descripción: la lista se actualizará automáticamente sin recargar la página.',
+                            'Si quieres borrar lo que escribiste, toca el botón "X" dentro del buscador. Si cambias de categoría, el texto buscado se conserva.',
                             'En cada tarjeta de producto puedes ver sus fotos (algunos tienen flechitas para pasar varias fotos). Haz clic en el producto si quieres entrar a su ficha completa y ver su referencia, descripción y características.',
-                            'Fíjate en la etiqueta de estado: si dice "Disponible" (en verde) puedes pedirlo; si dice "Agotado" (en rojo) el botón de agregar aparecerá bloqueado.',
+                            'Fíjate en la etiqueta de estado: si dice "Disponible" (en verde) puedes pedirlo; si dice "Agotado" o "No disponible" (en gris/rojo) el botón de agregar aparecerá bloqueado.',
                         ],
                     ],
                     [

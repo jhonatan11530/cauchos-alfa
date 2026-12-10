@@ -11,6 +11,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\SellerCart;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,7 +44,7 @@ class SiteController extends Controller
         ]);
     }
 
-    public function catalog(Request $request, $categoriaId = null, $slug = null): View
+    public function catalog(Request $request, $categoriaId = null, $slug = null): View|JsonResponse
     {
         $categories = Category::where('is_active', true)
             ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
@@ -52,18 +53,41 @@ class SiteController extends Controller
 
         // Si viene por SEO url (/catalogo/1-llantas) o por query string (?categoria=1)
         $filterCategoryId = $categoriaId ?? $request->input('categoria');
+        $search = trim((string) $request->input('q', ''));
+        $selectedCategory = $categories->firstWhere('id', (int) $filterCategoryId);
 
         $products = Product::where('is_active', true)
             ->with(['category', 'images'])
             ->when($filterCategoryId, fn ($q) => $q->where('category_id', $filterCategoryId))
+            ->when($search !== '', function ($query) use ($search) {
+                $term = '%'.$search.'%';
+                $query->where(fn ($q) => $q->where('name', 'like', $term)
+                    ->orWhere('reference', 'like', $term)
+                    ->orWhere('description', 'like', $term));
+            })
             ->orderBy('name')
             ->paginate(12)
             ->withQueryString();
 
+        if ($request->ajax() || $request->wantsJson()) {
+            $total = $products->total();
+
+            return response()->json([
+                'html' => view('site.partials.catalog-products', [
+                    'products' => $products,
+                    'selectedCategory' => $selectedCategory,
+                    'search' => $search,
+                ])->render(),
+                'total' => $total,
+                'results_text' => $total.' '.($total === 1 ? 'resultado' : 'resultados'),
+            ]);
+        }
+
         return view('site.catalog', [
             'products' => $products,
             'categories' => $categories,
-            'selectedCategory' => $categories->firstWhere('id', (int) $filterCategoryId),
+            'selectedCategory' => $selectedCategory,
+            'search' => $search,
             'activeCatalogs' => Catalog::where('is_active', true)->withCount('products')->get(),
         ]);
     }

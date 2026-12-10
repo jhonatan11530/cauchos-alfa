@@ -163,6 +163,104 @@ class SiteCatalogTest extends TestCase
             ->tap(fn ($res) => $this->assertAllImagesHaveLazyLoading($res->getContent(), route('site.seller.order')));
     }
 
+    /** Caso positivo: el buscador del catálogo busca por nombre, referencia y descripción, excluyendo inactivos */
+    public function test_buscador_filtra_productos_por_nombre_referencia_y_descripcion(): void
+    {
+        $llantas = $this->createCategory(['name' => 'Llantas']);
+        $aceites = $this->createCategory(['name' => 'Aceites']);
+
+        $byName = $this->createProduct($llantas, [
+            'name' => 'Coraza Pistera 700x25',
+            'reference' => 'COR-700',
+            'description' => 'Caucho liviano de ruta',
+        ]);
+        $byRef = $this->createProduct($aceites, [
+            'name' => 'Lubricante Sintético',
+            'reference' => 'REF-XZ99',
+            'description' => 'Aceite para motor 4T',
+        ]);
+        $byDesc = $this->createProduct($llantas, [
+            'name' => 'Neumático Todo Terreno',
+            'reference' => 'NEU-29',
+            'description' => 'Ideal para trocha y barro extremo',
+        ]);
+        $this->createProduct($llantas, [
+            'name' => 'Coraza Inactiva',
+            'reference' => 'COR-000',
+            'is_active' => false,
+        ]);
+
+        // Búsqueda por nombre
+        $this->get(route('site.catalog', ['q' => 'Pistera']))
+            ->assertOk()
+            ->assertViewHas('products', fn ($p) => $p->count() === 1 && $p->contains('id', $byName->id));
+
+        // Búsqueda por referencia
+        $this->get(route('site.catalog', ['q' => 'XZ99']))
+            ->assertOk()
+            ->assertViewHas('products', fn ($p) => $p->count() === 1 && $p->contains('id', $byRef->id));
+
+        // Búsqueda por descripción
+        $this->get(route('site.catalog', ['q' => 'trocha']))
+            ->assertOk()
+            ->assertViewHas('products', fn ($p) => $p->count() === 1 && $p->contains('id', $byDesc->id));
+
+        // Productos inactivos no aparecen en la búsqueda
+        $this->get(route('site.catalog', ['q' => 'Coraza']))
+            ->assertOk()
+            ->assertViewHas('products', fn ($p) => $p->count() === 1 && $p->contains('id', $byName->id));
+    }
+
+    /** Caso positivo: el buscador respeta la categoría seleccionada y la vista usa el buscador de producto */
+    public function test_buscador_respeta_categoria_y_renderiza_input_de_producto(): void
+    {
+        $llantas = $this->createCategory(['name' => 'Llantas']);
+        $aceites = $this->createCategory(['name' => 'Aceites']);
+
+        $llantaAlfa = $this->createProduct($llantas, ['name' => 'Llanta Alfa Pro']);
+        $this->createProduct($aceites, ['name' => 'Aceite Alfa Pro']);
+
+        $response = $this->get(route('site.catalog.category', [
+            'categoriaId' => $llantas->id,
+            'slug' => Str::slug($llantas->name),
+            'q' => 'Alfa Pro',
+        ]));
+
+        $response->assertOk();
+        $response->assertViewHas('products', fn ($p) => $p->count() === 1 && $p->contains('id', $llantaAlfa->id));
+        $response->assertSee('id="productSearchInput"', false);
+        $response->assertDontSee('id="categorySearchInput"', false);
+    }
+
+    /** Caso positivo: petición AJAX devuelve JSON con HTML de productos e imágenes con loading="lazy" */
+    public function test_buscador_ajax_devuelve_json_con_html_y_conteo(): void
+    {
+        $category = $this->createCategory(['name' => 'Llantas']);
+        $matching = $this->createProduct($category, [
+            'name' => 'Llanta Urbana 26',
+            'reference' => 'URB-26',
+            'image_path' => 'products/urbana.jpg',
+        ]);
+        $this->createProduct($category, ['name' => 'Pastilla Freno']);
+
+        $response = $this->withHeaders([
+            'X-Requested-With' => 'XMLHttpRequest',
+            'Accept' => 'application/json',
+        ])->get(route('site.catalog', ['q' => 'URB-26']));
+
+        $response->assertOk()
+            ->assertJsonStructure(['html', 'total', 'results_text'])
+            ->assertJson([
+                'total' => 1,
+                'results_text' => '1 resultado',
+            ]);
+
+        $html = $response->json('html');
+        $this->assertStringContainsString($matching->name, $html);
+        $this->assertStringNotContainsString('Pastilla Freno', $html);
+        $this->assertAllImagesHaveLazyLoading($html, 'AJAX catalog search');
+    }
+
     private function assertAllImagesHaveLazyLoading(string $html, string $contextUrl): void
     {
         $dom = new \DOMDocument;

@@ -8,6 +8,7 @@ use App\Services\WebpImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -36,10 +37,17 @@ class CatalogController extends Controller
 
         $data['category_order'] = $ordering['category_order'];
         $data['is_active'] = $request->boolean('is_active');
+        $data['use_for_public_order'] = $request->boolean('use_for_public_order');
         $data['logo_path'] = $this->storeLogo($request);
 
-        $catalog = Catalog::create($data);
-        $this->syncProducts($catalog, $ordering['product_ids']);
+        DB::transaction(function () use ($data, $ordering) {
+            if ($data['use_for_public_order']) {
+                Catalog::query()->update(['use_for_public_order' => false]);
+            }
+
+            $catalog = Catalog::create($data);
+            $this->syncProducts($catalog, $ordering['product_ids']);
+        });
 
         return redirect()->route('catalogos.index')->with('success', 'Catalogo creado correctamente.');
     }
@@ -71,6 +79,7 @@ class CatalogController extends Controller
 
         $data['category_order'] = $ordering['category_order'];
         $data['is_active'] = $request->boolean('is_active');
+        $data['use_for_public_order'] = $request->boolean('use_for_public_order');
 
         if ($path = $this->storeLogo($request)) {
             // El logo anterior se elimina del disco para no acumular
@@ -81,8 +90,14 @@ class CatalogController extends Controller
             $data['logo_path'] = $path;
         }
 
-        $catalogo->update($data);
-        $this->syncProducts($catalogo, $ordering['product_ids']);
+        DB::transaction(function () use ($catalogo, $data, $ordering) {
+            if ($data['use_for_public_order']) {
+                Catalog::where('id', '!=', $catalogo->id)->update(['use_for_public_order' => false]);
+            }
+
+            $catalogo->update($data);
+            $this->syncProducts($catalogo, $ordering['product_ids']);
+        });
 
         return redirect()->route('catalogos.index')->with('success', 'Catalogo actualizado correctamente.');
     }
@@ -92,6 +107,25 @@ class CatalogController extends Controller
         $catalogo->update(['is_active' => ! $catalogo->is_active]);
 
         return back()->with('success', 'Estado del catalogo actualizado.');
+    }
+
+    public function togglePublicOrder(Catalog $catalogo): RedirectResponse
+    {
+        $enable = ! $catalogo->use_for_public_order;
+
+        DB::transaction(function () use ($catalogo, $enable) {
+            if ($enable) {
+                Catalog::where('id', '!=', $catalogo->id)->update(['use_for_public_order' => false]);
+            }
+
+            $catalogo->update(['use_for_public_order' => $enable]);
+        });
+
+        $message = $enable
+            ? 'Este catálogo ahora define el orden de categorías y productos en la web pública.'
+            : 'Se desactivó el orden web público para este catálogo.';
+
+        return back()->with('success', $message);
     }
 
     public function pdf(Catalog $catalogo)

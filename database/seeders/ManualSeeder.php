@@ -193,7 +193,7 @@ class ManualSeeder extends Seeder
                         'steps' => [
                             'En la barra superior, presiona "Catálogo".',
                             'En la parte de arriba verás las Categorías (en botones redondeados). Haz clic en una categoría para ver solo esos productos, o toca "Todos" para buscar en todo el catálogo.',
-                            'Justo encima de los productos verás el buscador ("Buscar producto por nombre, referencia..."). Escribe allí el nombre del producto, su código de referencia o una palabra de su descripción: la lista se actualizará automáticamente sin recargar la página.',
+                            'Justo encima de los productos verás el buscador ("Buscar producto por nombre, referencia..."). Escribe allí el nombre del producto, su código de referencia o palabras relacionadas (por ejemplo, si buscas "caucho campana ax 100", igual te mostrará primero el producto "Campana AX 100"): la lista se actualizará automáticamente sin recargar la página.',
                             'Si quieres borrar lo que escribiste, toca el botón "X" dentro del buscador. Si cambias de categoría, el texto buscado se conserva.',
                             'En cada tarjeta de producto puedes ver sus fotos (algunos tienen flechitas para pasar varias fotos). Haz clic en el producto si quieres entrar a su ficha completa y ver su referencia, descripción y características.',
                             'Fíjate en la etiqueta de estado: si dice "Disponible" (en verde) puedes pedirlo; si dice "Agotado" o "No disponible" (en gris/rojo) el botón de agregar aparecerá bloqueado.',
@@ -519,7 +519,7 @@ class ManualSeeder extends Seeder
                             'Ingresa el Nombre del catálogo, Empresa, Descripción, datos de contacto (correo, teléfono, dirección) y el Logo si deseas.',
                             'En "Plantilla de Diseño (PDF)", elige entre "Diseño Clásico Alfa (fondo blanco)" o "Diseño Catálogo Web (fondo negro)".',
                             'En la lista inferior marca las casillas de los productos que quieres incluir (o usa "Seleccionar Todo"). Puedes arrastrar con el mouse las tarjetas de categorías y productos usando el ícono de las tres rayitas para elegir el orden exacto en el PDF.',
-                            'Marca "Activo" para que los vendedores puedan descargarlo con su botón "Catálogo PDF" y guarda. En el listado de Catálogos, presiona el botón "PDF" para descargarlo y revisarlo.',
+                            'Marca "Activo" para que los vendedores puedan descargarlo con su botón "Catálogo PDF" y, si quieres que ese mismo orden de categorías y productos se aplique también en el catálogo de la página web pública, marca "Usar orden en catálogo web público" (solo un catálogo puede tener esta bandera activa a la vez). Luego guarda; en el listado de Catálogos también puedes activarla con el botón "Usar en Web" o generar el "PDF".',
                         ],
                     ],
                 ],
@@ -532,7 +532,7 @@ class ManualSeeder extends Seeder
                 'audience' => 'Administradores del Sistema',
                 'description' => 'Guía exclusiva para administradores sobre cómo crear cuentas de vendedores y personal interno, personalizar estados de pedido, ajustar la configuración del estudio fotográfico y administrar los manuales visibles para el equipo.',
                 'prerequisites' => [
-                    'Tener usuario con rol "Administrador" (las opciones Vendedores, Usuarios, Estados, Configuración y Gestionar Manuales solo aparecen para este rol).',
+                    'Tener usuario con rol "Administrador" (las opciones Vendedores, Usuarios, Estados, Configurar IA y Gestionar Manuales solo aparecen para este rol).',
                 ],
                 'sections' => [
                     [
@@ -551,7 +551,7 @@ class ManualSeeder extends Seeder
                         'details' => [
                             'Usuarios' => 'Permite crear cuentas para personal administrativo o nuevos administradores (asignando nombre, correo, rol y contraseña). También puedes desactivar cuentas existentes.',
                             'Estados' => 'Muestra los estados por los que pasan los pedidos (ej. Pendiente, Alistamiento, Despachado, Entregado, Cobrado, Devuelto, Rechazado) y su color de identificación.',
-                            'Configuración' => 'Permite ajustar el texto de instrucciones (Prompt de Gemini) que se envía al asistente fotográfico en Productos. Incluye un contador de palabras y un botón para restaurar el texto original si alguna modificación no da buenos resultados.',
+                            'Configurar IA' => 'Permite ajustar el texto de instrucciones (Prompt de IA) que utilizan las herramientas de Inteligencia Artificial (como Gemini o ChatGPT) en Productos. Incluye un contador de palabras y un botón para restaurar el texto original si alguna modificación no da buenos resultados.',
                         ],
                     ],
                     [

@@ -51,23 +51,41 @@ class SiteController extends Controller
             ->orderBy('name')
             ->get();
 
+        $publicOrderCatalog = Catalog::publicOrderCatalog();
+        $categoryRank = $this->buildCategoryRankMap($publicOrderCatalog);
+
+        if (! empty($categoryRank)) {
+            $categories = $categories
+                ->sortBy(fn (Category $cat) => [
+                    $categoryRank[(string) $cat->id] ?? PHP_INT_MAX,
+                    mb_strtolower($cat->name),
+                ])
+                ->values();
+        }
+
         // Si viene por SEO url (/catalogo/1-llantas) o por query string (?categoria=1)
         $filterCategoryId = $categoriaId ?? $request->input('categoria');
         $search = trim((string) $request->input('q', ''));
         $selectedCategory = $categories->firstWhere('id', (int) $filterCategoryId);
 
-        $products = Product::where('is_active', true)
+        $query = Product::query()
+            ->select('products.*')
+            ->where('products.is_active', true)
+            ->leftJoin('categories as cat_sort', 'cat_sort.id', '=', 'products.category_id')
             ->with(['category', 'images'])
-            ->when($filterCategoryId, fn ($q) => $q->where('category_id', $filterCategoryId))
-            ->when($search !== '', function ($query) use ($search) {
-                $term = '%'.$search.'%';
-                $query->where(fn ($q) => $q->where('name', 'like', $term)
-                    ->orWhere('reference', 'like', $term)
-                    ->orWhere('description', 'like', $term));
-            })
-            ->orderBy('name')
-            ->paginate(12)
-            ->withQueryString();
+            ->when($filterCategoryId, fn ($q) => $q->where('products.category_id', $filterCategoryId));
+
+        if ($search !== '') {
+            $this->applyFlexibleProductSearch($query, $search);
+        }
+
+        if ($publicOrderCatalog) {
+            $this->applyCatalogOrder($query, $publicOrderCatalog, $categoryRank);
+        } else {
+            $query->orderBy('products.name');
+        }
+
+        $products = $query->paginate(12)->withQueryString();
 
         if ($request->ajax() || $request->wantsJson()) {
             $total = $products->total();
@@ -90,6 +108,128 @@ class SiteController extends Controller
             'search' => $search,
             'activeCatalogs' => Catalog::where('is_active', true)->withCount('products')->get(),
         ]);
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function buildCategoryRankMap(?Catalog $catalog): array
+    {
+        if (! $catalog || ! is_array($catalog->category_order)) {
+            return [];
+        }
+
+        $rank = [];
+        $index = 0;
+        foreach ($catalog->category_order as $key) {
+            if (! is_scalar($key)) {
+                continue;
+            }
+            $normalized = trim((string) $key);
+            if ($normalized !== '' && ! array_key_exists($normalized, $rank)) {
+                $rank[$normalized] = $index++;
+            }
+        }
+
+        return $rank;
+    }
+
+    private function applyCatalogOrder($query, Catalog $catalog, array $categoryRank): void
+    {
+        $query->leftJoin('catalog_product as cp_public', function ($join) use ($catalog) {
+            $join->on('cp_public.product_id', '=', 'products.id')
+                ->where('cp_public.catalog_id', '=', $catalog->id);
+        });
+
+        if (! empty($categoryRank)) {
+            $cases = [];
+            foreach ($categoryRank as $key => $position) {
+                $pos = (int) $position;
+                if ($key === 'uncategorized') {
+                    $cases[] = "WHEN products.category_id IS NULL THEN {$pos}";
+                } elseif (is_int($key) || ctype_digit((string) $key)) {
+                    $catId = (int) $key;
+                    $cases[] = "WHEN products.category_id = {$catId} THEN {$pos}";
+                }
+            }
+
+            if (! empty($cases)) {
+                $query->orderByRaw('CASE '.implode(' ', $cases).' ELSE 999999 END ASC');
+            }
+        }
+
+        $query->orderByRaw("COALESCE(cat_sort.name, 'zzzzzz') ASC")
+            ->orderByRaw('CASE WHEN cp_public.sort_order IS NULL THEN 1 ELSE 0 END ASC')
+            ->orderByRaw('COALESCE(cp_public.sort_order, 999999) ASC')
+            ->orderBy('products.name');
+    }
+
+    private function applyFlexibleProductSearch($query, string $search): void
+    {
+        $tokens = $this->extractSearchTokens($search);
+        $phraseTerm = '%'.$search.'%';
+        $compact = preg_replace('/[\s\-_]+/u', '', mb_strtolower($search)) ?: '';
+        $compactTerm = $compact !== '' ? '%'.$compact.'%' : null;
+
+        $query->where(function ($outer) use ($phraseTerm, $compactTerm, $tokens) {
+            $outer->where('products.name', 'like', $phraseTerm)
+                ->orWhere('products.reference', 'like', $phraseTerm)
+                ->orWhere('products.description', 'like', $phraseTerm);
+
+            if ($compactTerm !== null) {
+                $outer->orWhereRaw("REPLACE(REPLACE(LOWER(products.name), ' ', ''), '-', '') LIKE ?", [$compactTerm])
+                    ->orWhereRaw("REPLACE(REPLACE(LOWER(COALESCE(products.reference, '')), ' ', ''), '-', '') LIKE ?", [$compactTerm]);
+            }
+
+            foreach ($tokens as $token) {
+                $tokenTerm = '%'.$token.'%';
+                $outer->orWhere('products.name', 'like', $tokenTerm)
+                    ->orWhere('products.reference', 'like', $tokenTerm)
+                    ->orWhere('products.description', 'like', $tokenTerm)
+                    ->orWhere('cat_sort.name', 'like', $tokenTerm);
+            }
+        });
+
+        $scoreParts = [
+            'CASE WHEN products.name LIKE ? THEN 100 ELSE 0 END',
+            'CASE WHEN products.reference LIKE ? THEN 80 ELSE 0 END',
+        ];
+        $scoreBindings = [$phraseTerm, $phraseTerm];
+
+        if ($compactTerm !== null) {
+            $scoreParts[] = "CASE WHEN REPLACE(REPLACE(LOWER(products.name), ' ', ''), '-', '') LIKE ? THEN 40 ELSE 0 END";
+            $scoreParts[] = "CASE WHEN REPLACE(REPLACE(LOWER(COALESCE(products.reference, '')), ' ', ''), '-', '') LIKE ? THEN 35 ELSE 0 END";
+            $scoreBindings[] = $compactTerm;
+            $scoreBindings[] = $compactTerm;
+        }
+
+        foreach ($tokens as $token) {
+            $tokenTerm = '%'.$token.'%';
+            $scoreParts[] = 'CASE WHEN products.name LIKE ? THEN 15 ELSE 0 END';
+            $scoreParts[] = 'CASE WHEN products.reference LIKE ? THEN 12 ELSE 0 END';
+            $scoreParts[] = 'CASE WHEN products.description LIKE ? THEN 5 ELSE 0 END';
+            $scoreParts[] = 'CASE WHEN cat_sort.name LIKE ? THEN 4 ELSE 0 END';
+            $scoreBindings[] = $tokenTerm;
+            $scoreBindings[] = $tokenTerm;
+            $scoreBindings[] = $tokenTerm;
+            $scoreBindings[] = $tokenTerm;
+        }
+
+        $query->orderByRaw('('.implode(' + ', $scoreParts).') DESC', $scoreBindings);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function extractSearchTokens(string $search): array
+    {
+        $rawTokens = preg_split('/[\s,;\/\-_]+/u', mb_strtolower(trim($search))) ?: [];
+        $rawTokens = array_values(array_filter(array_unique($rawTokens), fn (string $t) => $t !== ''));
+
+        $stopwords = ['de', 'del', 'la', 'el', 'los', 'las', 'para', 'con', 'por', 'en', 'y', 'o', 'a', 'un', 'una', 'unos', 'unas'];
+        $meaningful = array_values(array_filter($rawTokens, fn (string $t) => ! in_array($t, $stopwords, true)));
+
+        return ! empty($meaningful) ? $meaningful : $rawTokens;
     }
 
     public function product(Request $request, $id, $slug = null): View

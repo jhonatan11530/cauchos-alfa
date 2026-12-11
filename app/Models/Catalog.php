@@ -21,6 +21,7 @@ class Catalog extends Model
         'contact_address',
         'notes',
         'is_active',
+        'use_for_public_order',
         'template',
         'category_order',
     ];
@@ -29,8 +30,19 @@ class Catalog extends Model
     {
         return [
             'is_active' => 'boolean',
+            'use_for_public_order' => 'boolean',
             'category_order' => 'array',
         ];
+    }
+
+    /**
+     * Retorna el catálogo activo designado para ordenar el catálogo web público.
+     */
+    public static function publicOrderCatalog(): ?self
+    {
+        return static::where('is_active', true)
+            ->where('use_for_public_order', true)
+            ->first();
     }
 
     public function products(): BelongsToMany

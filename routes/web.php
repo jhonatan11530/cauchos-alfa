@@ -90,6 +90,7 @@ Route::middleware('auth')->group(function () {
             ->name('productos.images.replaceGallery');
 
         Route::get('catalogos/{catalogo}/pdf', [CatalogController::class, 'pdf'])->name('catalogos.pdf');
+        Route::patch('catalogos/{catalogo}/public-order', [CatalogController::class, 'togglePublicOrder'])->name('catalogos.togglePublicOrder');
         Route::resource('catalogos', CatalogController::class);
         Route::get('pedidos', [OrderController::class, 'index'])->name('pedidos.index');
         Route::get('pedidos/{pedido}', [OrderController::class, 'show'])->name('pedidos.show');

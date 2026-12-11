@@ -261,6 +261,109 @@ class SiteCatalogTest extends TestCase
         $this->assertAllImagesHaveLazyLoading($html, 'AJAX catalog search');
     }
 
+    /** Caso positivo: búsqueda flexible por similitud encuentra productos aunque el usuario agregue palabras extra o quite espacios */
+    public function test_buscador_flexible_encuentra_productos_con_palabras_extra_y_sin_espacios(): void
+    {
+        $category = $this->createCategory(['name' => 'Repuestos']);
+
+        $target = $this->createProduct($category, [
+            'name' => 'Campana AX 100',
+            'reference' => 'CMP-AX100',
+            'description' => 'Campana trasera para motocicleta',
+        ]);
+        $partial = $this->createProduct($category, [
+            'name' => 'Campana RX 115',
+            'reference' => 'CMP-RX115',
+            'description' => 'Campana estándar',
+        ]);
+        $unrelated = $this->createProduct($category, [
+            'name' => 'Espejo Retrovisor',
+            'reference' => 'ESP-01',
+            'description' => 'Espejo izquierdo',
+        ]);
+
+        // "caucho campana ax 100" incluye "caucho" que no existe, pero debe encontrar "Campana AX 100" primero
+        $response = $this->get(route('site.catalog', ['q' => 'caucho campana ax 100']));
+        $response->assertOk();
+        $response->assertViewHas('products', function ($products) use ($target, $unrelated) {
+            return $products->first()?->id === $target->id
+                && ! $products->contains('id', $unrelated->id);
+        });
+
+        // Búsqueda compacta sin espacios "ax100" también encuentra "Campana AX 100"
+        $this->get(route('site.catalog', ['q' => 'ax100']))
+            ->assertOk()
+            ->assertViewHas('products', fn ($p) => $p->contains('id', $target->id) && ! $p->contains('id', $partial->id));
+    }
+
+    /** Caso positivo: la bandera exclusiva en catálogos ordena categorías y productos en la web pública */
+    public function test_bandera_exclusiva_de_catalogo_ordena_categorias_y_productos_en_web_publica(): void
+    {
+        $admin = $this->createAdmin();
+
+        $aceites = $this->createCategory(['name' => 'Aceites']);
+        $calapies = $this->createCategory(['name' => 'Calapies']);
+        $llantas = $this->createCategory(['name' => 'Llantas']);
+
+        $aceite1 = $this->createProduct($aceites, ['name' => 'Aceite Z']);
+        $calapieB = $this->createProduct($calapies, ['name' => 'Calapie B']);
+        $calapieA = $this->createProduct($calapies, ['name' => 'Calapie A']);
+        $llanta1 = $this->createProduct($llantas, ['name' => 'Llanta 1']);
+
+        // Crear primer catálogo marcado para orden web
+        $this->actingAs($admin)->post(route('catalogos.store'), [
+            'name' => 'Catálogo Web 1',
+            'template' => 'default',
+            'is_active' => '1',
+            'use_for_public_order' => '1',
+            'category_order' => [(string) $calapies->id, (string) $llantas->id],
+            'products' => [$calapieB->id, $calapieA->id, $llanta1->id],
+        ])->assertRedirect(route('catalogos.index'));
+
+        $catalog1 = Catalog::where('name', 'Catálogo Web 1')->firstOrFail();
+        $this->assertTrue($catalog1->use_for_public_order);
+
+        // Crear segundo catálogo también marcando la bandera: debe desactivar la bandera del primero
+        $this->actingAs($admin)->post(route('catalogos.store'), [
+            'name' => 'Catálogo Web 2',
+            'template' => 'default',
+            'is_active' => '1',
+            'use_for_public_order' => '1',
+            'category_order' => [(string) $llantas->id, (string) $calapies->id],
+            'products' => [$llanta1->id, $calapieB->id, $calapieA->id],
+        ])->assertRedirect(route('catalogos.index'));
+
+        $catalog2 = Catalog::where('name', 'Catálogo Web 2')->firstOrFail();
+        $this->assertFalse($catalog1->fresh()->use_for_public_order);
+        $this->assertTrue($catalog2->use_for_public_order);
+
+        // Reactivar bandera en catalog1 usando togglePublicOrder: Calapies primero, luego Llantas, luego Aceites al final
+        $this->actingAs($admin)
+            ->patch(route('catalogos.togglePublicOrder', $catalog1))
+            ->assertRedirect();
+
+        $this->assertTrue($catalog1->fresh()->use_for_public_order);
+        $this->assertFalse($catalog2->fresh()->use_for_public_order);
+
+        $response = $this->get(route('site.catalog'));
+        $response->assertOk();
+
+        // Orden de píldoras de categorías: Calapies -> Llantas -> Aceites
+        $response->assertViewHas('categories', function ($categories) use ($calapies, $llantas, $aceites) {
+            return $categories->pluck('id')->all() === [$calapies->id, $llantas->id, $aceites->id];
+        });
+
+        // Orden de productos: primero Calapies en orden del catálogo (Calapie B luego Calapie A), luego Llanta 1, luego Aceite Z
+        $response->assertViewHas('products', function ($products) use ($calapieB, $calapieA, $llanta1, $aceite1) {
+            $this->assertSame(
+                [$calapieB->id, $calapieA->id, $llanta1->id, $aceite1->id],
+                $products->pluck('id')->all()
+            );
+
+            return true;
+        });
+    }
+
     private function assertAllImagesHaveLazyLoading(string $html, string $contextUrl): void
     {
         $dom = new \DOMDocument;

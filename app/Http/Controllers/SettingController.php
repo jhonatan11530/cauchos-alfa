@@ -11,7 +11,7 @@ use Illuminate\View\View;
 class SettingController extends Controller
 {
     /**
-     * Muestra la pantalla de configuración general y edición del prompt de Gemini.
+     * Muestra la pantalla de configuración de IA y edición del prompt.
      */
     public function index(): View
     {
@@ -23,41 +23,41 @@ class SettingController extends Controller
     }
 
     /**
-     * Actualiza el prompt de Gemini en base de datos e invalida/sincroniza la caché.
+     * Actualiza el prompt de IA en base de datos e invalida/sincroniza la caché.
      */
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'prompt_gemini' => ['required', 'string', 'min:10'],
         ], [
-            'prompt_gemini.required' => 'El prompt de Gemini no puede estar vacío.',
-            'prompt_gemini.min' => 'El prompt debe tener al menos 10 caracteres.',
+            'prompt_gemini.required' => 'El prompt de IA no puede estar vacío.',
+            'prompt_gemini.min' => 'El prompt de IA debe tener al menos 10 caracteres.',
         ]);
 
         Setting::set(
             GeminiPromptService::PROMPT_KEY,
             trim($validated['prompt_gemini']),
-            'Prompt utilizado por Gemini para la optimización de fotografías de estudio de productos'
+            'Prompt utilizado por las herramientas de IA para la optimización de fotografías de estudio de productos'
         );
 
         return redirect()
             ->route('settings.index')
-            ->with('success', 'Prompt de Gemini actualizado con éxito. La memoria caché ha sido sincronizada.');
+            ->with('success', 'Prompt de IA actualizado con éxito. La memoria caché ha sido sincronizada.');
     }
 
     /**
-     * Restablece el prompt de Gemini a su valor canónico por defecto.
+     * Restablece el prompt de IA a su valor canónico por defecto.
      */
     public function resetPrompt(): RedirectResponse
     {
         Setting::set(
             GeminiPromptService::PROMPT_KEY,
             GeminiPromptService::CANONICAL_FALLBACK_PROMPT,
-            'Prompt utilizado por Gemini para la optimización de fotografías de estudio de productos'
+            'Prompt utilizado por las herramientas de IA para la optimización de fotografías de estudio de productos'
         );
 
         return redirect()
             ->route('settings.index')
-            ->with('info', 'El prompt ha sido restablecido a su valor canónico predeterminado.');
+            ->with('info', 'El prompt de IA ha sido restablecido a su valor predeterminado.');
     }
 }

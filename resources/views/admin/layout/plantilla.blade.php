@@ -121,7 +121,7 @@
                             <li class="nav-item {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                                 <a href="{{ route('settings.index') }}">
                                     <i class="fas fa-cogs"></i>
-                                    <p>Configuración</p>
+                                    <p>Configurar IA</p>
                                 </a>
                             </li>
                             <li class="nav-item {{ request()->routeIs('manuales.*') ? 'active' : '' }}">

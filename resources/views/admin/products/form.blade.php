@@ -66,7 +66,7 @@
                                     <i class="fas fa-laptop-code mr-1"></i> Mejorar imagen con IA LOCAL
                                 </button>
                                 <button type="button" id="btnGeminiExtension" class="btn btn-primary font-weight-bold ml-md-2" onclick="generateWithGeminiExtension()">
-                                    <i class="fab fa-google mr-1"></i> Generar todas con Gemini Pro (Automático)
+                                    <i class="fab fa-google mr-1"></i> Generar todas con Gemini (Automático)
                                 </button>
                                 <button type="button" id="btnChatGPTExtension" class="btn btn-dark font-weight-bold ml-md-2" onclick="generateWithChatGPTExtension()">
                                     <i class="fas fa-robot mr-1"></i> Generar imagenes con ChatGPT (Automatico)

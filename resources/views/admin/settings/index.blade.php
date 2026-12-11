@@ -2,7 +2,7 @@
 
 @section('banner')
     <div>
-        <h2 class="text-white pb-2 fw-bold">Configuración del Sistema</h2>
+        <h2 class="text-white pb-2 fw-bold">Configurar IA</h2>
         <h5 class="text-white op-7 mb-2">Administración de parámetros y prompt de Inteligencia Artificial</h5>
     </div>
 @endsection
@@ -14,7 +14,7 @@
                 <div class="card">
                     <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
                         <div class="card-title mb-1">
-                            <i class="fas fa-robot text-primary mr-2"></i> Prompt de Gemini (Estudio Fotográfico)
+                            <i class="fas fa-robot text-primary mr-2"></i> Prompt de IA (Estudio Fotográfico)
                         </div>
                         <div>
                             <span class="badge badge-success mr-1">
@@ -34,7 +34,7 @@
                                 <div>
                                     <h6 class="font-weight-bold mb-1">¿Cómo se utiliza este prompt?</h6>
                                     <p class="mb-0 text-muted" style="font-size: 0.9rem;">
-                                        Este texto es enviado a Gemini Web en el módulo de productos para automatizar la mejora de fotografías. Define las instrucciones para corregir perspectiva, lograr nivelación a 0°, sombras suaves y fondo blanco puro de catálogo. Los cambios aquí guardados actualizan inmediatamente la memoria y la caché del sistema.
+                                        Este texto es enviado a las herramientas de Inteligencia Artificial (como Gemini, ChatGPT u otras) en el módulo de productos para automatizar la mejora de fotografías. Define las instrucciones para corregir perspectiva, lograr nivelación a 0°, sombras suaves y fondo blanco puro de catálogo. Los cambios aquí guardados actualizan inmediatamente la memoria y la caché del sistema.
                                     </p>
                                 </div>
                             </div>
@@ -150,11 +150,11 @@
 
         if (btnLoadCanonical) {
             btnLoadCanonical.addEventListener('click', function () {
-                if (confirm('¿Deseas reemplazar el contenido actual con el prompt canónico predeterminado de fábrica? (Recuerda presionar "Guardar Cambios" para aplicarlo).')) {
+                if (confirm('¿Deseas reemplazar el contenido actual con el prompt predeterminado de fábrica? (Recuerda presionar "Guardar Cambios" para aplicarlo).')) {
                     textarea.value = canonicalFallback;
                     updateCounts();
                     if (window.toastr) {
-                        toastr.warning('Se ha cargado el prompt canónico en el editor. Haz clic en "Guardar Cambios" para confirmar.');
+                        toastr.warning('Se ha cargado el prompt predeterminado en el editor. Haz clic en "Guardar Cambios" para confirmar.');
                     }
                 }
             });
@@ -170,8 +170,8 @@
                 },
                 messages: {
                     prompt_gemini: {
-                        required: 'El prompt de Gemini no puede estar vacío.',
-                        minlength: 'El prompt debe tener al menos 10 caracteres.'
+                        required: 'El prompt de IA no puede estar vacío.',
+                        minlength: 'El prompt de IA debe tener al menos 10 caracteres.'
                     }
                 },
                 submitHandler: function (form) {

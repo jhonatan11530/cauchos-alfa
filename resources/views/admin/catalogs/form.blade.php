@@ -47,7 +47,19 @@
                     </select>
                 </div>
             </div>
-            <div class="form-group"><label><input type="checkbox" name="is_active" value="1" {{ ($hasOldInput ? (bool) old('is_active') : ($catalog->is_active ?? true)) ? 'checked' : '' }}> Activo</label></div>
+            <div class="form-group">
+                <label class="d-block">
+                    <input type="checkbox" name="is_active" value="1" {{ ($hasOldInput ? (bool) old('is_active') : ($catalog->is_active ?? true)) ? 'checked' : '' }}>
+                    Activo
+                </label>
+                <label class="d-block mt-2">
+                    <input type="checkbox" name="use_for_public_order" value="1" {{ ($hasOldInput ? (bool) old('use_for_public_order') : ($catalog->use_for_public_order ?? false)) ? 'checked' : '' }}>
+                    <strong>Usar orden en catálogo web público</strong>
+                </label>
+                <small class="form-text text-muted">
+                    Si marcas esta opción, el catálogo web público mostrará primero las categorías y productos en el orden configurado abajo (se desmarcará automáticamente en cualquier otro catálogo).
+                </small>
+            </div>
 
             <div class="form-group">
                 <label class="font-weight-bold d-block">Productos del catálogo y orden en PDF</label>

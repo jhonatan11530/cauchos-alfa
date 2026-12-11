@@ -73,9 +73,11 @@ class SettingControllerTest extends TestCase
         $response = $this->actingAs($admin)->get(route('settings.index'));
 
         $response->assertOk()
-            ->assertSee('Configuración del Sistema')
-            ->assertSee('Prompt de Gemini (Estudio Fotográfico)')
-            ->assertSee('Prompt personalizado de prueba para la vista de configuración');
+            ->assertSee('Configurar IA')
+            ->assertSee('Prompt de IA (Estudio Fotográfico)')
+            ->assertSee('Prompt personalizado de prueba para la vista de configuración')
+            ->assertDontSee('Prompt de Gemini')
+            ->assertDontSee('Gemini Web');
     }
 
     public function test_admin_puede_actualizar_prompt_exitosamente(): void
@@ -90,7 +92,7 @@ class SettingControllerTest extends TestCase
             ]);
 
         $response->assertRedirect(route('settings.index'))
-            ->assertSessionHas('success');
+            ->assertSessionHas('success', 'Prompt de IA actualizado con éxito. La memoria caché ha sido sincronizada.');
 
         // Verificar persistencia en base de datos
         $this->assertDatabaseHas('settings', [
@@ -132,7 +134,7 @@ class SettingControllerTest extends TestCase
             ->post(route('settings.reset'));
 
         $response->assertRedirect(route('settings.index'))
-            ->assertSessionHas('info');
+            ->assertSessionHas('info', 'El prompt de IA ha sido restablecido a su valor predeterminado.');
 
         $this->assertSame(
             GeminiPromptService::CANONICAL_FALLBACK_PROMPT,
@@ -151,7 +153,8 @@ class SettingControllerTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee(route('settings.index'))
-            ->assertSee('Configuración');
+            ->assertSee('Configurar IA')
+            ->assertDontSee('<p>Configuración</p>', false);
 
         $seller = $this->createSeller();
         // Los vendedores son redirigidos al catálogo desde zonas administrativas

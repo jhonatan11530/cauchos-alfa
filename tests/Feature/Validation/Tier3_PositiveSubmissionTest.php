@@ -105,7 +105,7 @@ class Tier3_PositiveSubmissionTest extends TestCase
     public function test_category_store_positive_submission(): void
     {
         $response = $this->actingAs($this->admin)->post(route('categoria.store'), [
-            'name' => 'Neumáticos de Competición',
+            'name' => 'cauchos de Competición',
             'description' => 'Línea de alto desempeño',
             'is_active' => '1',
         ]);
@@ -113,17 +113,17 @@ class Tier3_PositiveSubmissionTest extends TestCase
         $response->assertRedirect(route('categoria.index'));
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('categories', [
-            'name' => 'Neumáticos de Competición',
+            'name' => 'cauchos de Competición',
             'is_active' => 1,
         ]);
     }
 
     public function test_category_update_positive_submission(): void
     {
-        $category = $this->createCategory(['name' => 'Neumáticos Antiguos']);
+        $category = $this->createCategory(['name' => 'cauchos Antiguos']);
 
         $response = $this->actingAs($this->admin)->put(route('categoria.update', $category), [
-            'name' => 'Neumáticos Renovados',
+            'name' => 'cauchos Renovados',
             'description' => 'Descripción actualizada',
             'is_active' => '1',
         ]);
@@ -132,7 +132,7 @@ class Tier3_PositiveSubmissionTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('categories', [
             'id' => $category->id,
-            'name' => 'Neumáticos Renovados',
+            'name' => 'cauchos Renovados',
         ]);
     }
 
@@ -195,12 +195,12 @@ class Tier3_PositiveSubmissionTest extends TestCase
 
         $response = $this->actingAs($this->admin)->post(route('productos.store'), [
             'category_id' => $category->id,
-            'name' => 'Llanta Todoterreno 265/70 R16',
+            'name' => 'caucho Todoterreno 265/70 R16',
             'reference' => 'TT-26570',
             'availability' => 'disponible',
             'description' => 'Ideal para terrenos difíciles y trocha.',
             'features' => 'Banda de rodadura reforzada',
-            'image' => UploadedFile::fake()->create('llanta_principal.jpg', 200, 'image/jpeg'),
+            'image' => UploadedFile::fake()->create('caucho_principal.jpg', 200, 'image/jpeg'),
             'images' => [
                 UploadedFile::fake()->create('galeria_1.jpg', 150, 'image/jpeg'),
                 UploadedFile::fake()->create('galeria_2.jpg', 150, 'image/jpeg'),
@@ -211,7 +211,7 @@ class Tier3_PositiveSubmissionTest extends TestCase
         $response->assertRedirect(route('productos.index'));
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('products', [
-            'name' => 'Llanta Todoterreno 265/70 R16',
+            'name' => 'caucho Todoterreno 265/70 R16',
             'reference' => 'TT-26570',
             'availability' => 'disponible',
         ]);
@@ -647,7 +647,7 @@ class Tier3_PositiveSubmissionTest extends TestCase
 
     public function test_admin_settings_gemini_prompt_positive_submission(): void
     {
-        $newPrompt = 'Optimiza esta fotografía de llanta con fondo blanco puro de estudio, sombras naturales y alta nitidez.';
+        $newPrompt = 'Optimiza esta fotografía de caucho con fondo blanco puro de estudio, sombras naturales y alta nitidez.';
 
         $response = $this->actingAs($this->admin)->put(route('settings.update'), [
             'prompt_gemini' => $newPrompt,

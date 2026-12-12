@@ -8,7 +8,7 @@
   "@@context": "https://schema.org",
   "@@type": "CollectionPage",
   "name": "Catálogo de Cauchos para Motos y Bicicletas - Cauchos Alfa",
-  "description": "Explora nuestro catálogo de fábrica e importación directa de cauchos, llantas para motos, repuestos de bicicletas y bicicletas en Cali.",
+  "description": "Explora nuestro catálogo de fábrica e importación directa de cauchos, cauchos para motos, repuestos de bicicletas y bicicletas en Cali.",
   "url": {!! json_encode(url()->current()) !!},
   "mainEntity": {
     "@@type": "ItemList",
@@ -33,8 +33,8 @@
 @section('content')
     <section class="bg-void text-white py-5 text-center" style="margin-top: 70px;">
         <div class="container">
-            <h1 class="section-title">Catálogo de Cauchos y Neumáticos</h1>
-            <p class="lead mb-0">Explora los neumáticos de alto rendimiento disponibles.</p>
+            <h1 class="section-title">Catálogo de Cauchos para motos</h1>
+            <p class="lead mb-0">Conoce nuestro catalogo de productos para motos de diferentes marcas.</p>
             @auth
                 @if (auth()->user()->isSeller())
                     <div class="mt-3">

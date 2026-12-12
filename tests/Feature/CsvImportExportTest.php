@@ -133,7 +133,7 @@ class CsvImportExportTest extends TestCase
     public function test_admin_can_import_products_and_auto_create_category(): void
     {
         $csvContent = "Nombre;Referencia;Categoria;Descripcion;Caracteristicas;Disponibilidad\n".
-            "Neumático 26x1.95;NE-26-195;Neumáticos Ciclismo;Neumático estándar;Válvula moto;disponible\n";
+            "Neumático 26x1.95;NE-26-195;cauchos Ciclismo;Neumático estándar;Válvula moto;disponible\n";
 
         $file = UploadedFile::fake()->createWithContent('productos.csv', $csvContent);
 
@@ -145,7 +145,7 @@ class CsvImportExportTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('categories', [
-            'name' => 'Neumáticos Ciclismo',
+            'name' => 'cauchos Ciclismo',
         ]);
 
         $this->assertDatabaseHas('products', [

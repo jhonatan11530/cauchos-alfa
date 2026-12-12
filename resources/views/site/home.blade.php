@@ -1,7 +1,7 @@
 @extends('site.layouts.app')
 
-@section('title', 'Cauchos Alfa | Fábrica y Distribuidor de Llantas para Motos en Cali')
-@section('description', 'Fabricantes e importadores directos de cauchos, llantas y repuestos para motos en Colombia. Distribución mayorista y envíos a todo el país.')
+@section('title', 'Cauchos Alfa | Fábrica y Distribuidor de cauchos para Motos en Cali')
+@section('description', 'Fabricantes e importadores directos de cauchos, cauchos y repuestos para motos en Colombia. Distribución mayorista y envíos a todo el país.')
 
 @section('schema')
     <script type="application/ld+json">
@@ -70,7 +70,7 @@
                 <div class="col-lg-6">
                     <div class="p-2" style="border: 2px solid var(--bike-red); border-radius: 28px; overflow: hidden;">
                         <img src="{{ asset('img/motorcycle.png') }}"
-                            alt="Venta de Cauchos y Neumáticos de Alto Rendimiento en Cali" class="img-fluid rounded"
+                            alt="Venta de Cauchos para motocicletas de Alto Rendimiento en Cali" class="img-fluid rounded"
                             loading="lazy" style="filter: grayscale(0.5); transition: 0.3s;"
                             onmouseover="this.style.filter='grayscale(0)'" onmouseout="this.style.filter='grayscale(0.5)'">
                     </div>

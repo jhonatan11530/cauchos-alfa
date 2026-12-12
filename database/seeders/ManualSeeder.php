@@ -171,7 +171,7 @@ class ManualSeeder extends Seeder
                 'title' => 'Cómo Consultar el Catálogo y Hacer un Pedido',
                 'category' => 'Ventas y Pedidos',
                 'audience' => 'Vendedores',
-                'description' => 'Aprende paso a paso cómo buscar llantas y repuestos en el catálogo, saber si hay unidades disponibles, armar tu pedido en el carrito, elegir al cliente, enviar la orden, repetir pedidos antiguos y descargar el catálogo en PDF.',
+                'description' => 'Aprende paso a paso cómo buscar cauchos y repuestos en el catálogo, saber si hay unidades disponibles, armar tu pedido en el carrito, elegir al cliente, enviar la orden, repetir pedidos antiguos y descargar el catálogo en PDF.',
                 'prerequisites' => [
                     'Haber iniciado sesión con tu Código de Vendedor.',
                     'Saber el nombre del cliente al que le vas a tomar el pedido.',
@@ -222,7 +222,7 @@ class ManualSeeder extends Seeder
                             'TIPO DE FACTURACIÓN (obligatorio)' => 'Escoge "Remisión" (documento de entrega estándar) o "Factura Electrónica" (si el cliente requiere factura electrónica oficial).',
                             'OBSERVACIONES (opcional)' => 'Espacio para escribir notas para bodega o despacho, por ejemplo: "Entregar en horario de la tarde" o "Preguntar por Don Luis". Permite hasta 1.000 letras.',
                         ],
-                        'example' => 'Un cliente te pide 4 llantas referencia 26x1.50 y 2 neumáticos. Entras al Catálogo, agregas 4 unidades de la llanta y 2 del neumático. Luego entras a "Mi pedido", seleccionas al cliente "Bicicletas del Valle", eliges "Factura Electrónica", escribes en Observaciones "Llamar 15 minutos antes de llegar" y envías el pedido.',
+                        'example' => 'Un cliente te pide 4 cauchos referencia 26x1.50 y 2 Cauchos. Entras al Catálogo, agregas 4 unidades de la caucho y 2 del Caucho. Luego entras a "Mi pedido", seleccionas al cliente "Bicicletas del Valle", eliges "Factura Electrónica", escribes en Observaciones "Llamar 15 minutos antes de llegar" y envías el pedido.',
                     ],
                     [
                         'heading' => 'Trucos para ahorrar tiempo: Repetir pedidos y Catálogo PDF',

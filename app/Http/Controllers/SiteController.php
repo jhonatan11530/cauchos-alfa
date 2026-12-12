@@ -63,7 +63,7 @@ class SiteController extends Controller
                 ->values();
         }
 
-        // Si viene por SEO url (/catalogo/1-llantas) o por query string (?categoria=1)
+        // Si viene por SEO url (/catalogo/1-cauchos) o por query string (?categoria=1)
         $filterCategoryId = $categoriaId ?? $request->input('categoria');
         $search = trim((string) $request->input('q', ''));
         $selectedCategory = $categories->firstWhere('id', (int) $filterCategoryId);

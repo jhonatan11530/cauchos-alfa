@@ -30,36 +30,36 @@ class SiteCatalogTest extends TestCase
     /** Caso positivo: filtra por categoría */
     public function test_filtra_productos_por_categoria(): void
     {
-        $llantas = $this->createCategory(['name' => 'Llantas']);
+        $cauchos = $this->createCategory(['name' => 'cauchos']);
         $aceites = $this->createCategory(['name' => 'Aceites']);
 
-        $llanta = $this->createProduct($llantas, ['name' => 'Llanta A']);
+        $caucho = $this->createProduct($cauchos, ['name' => 'caucho A']);
         $this->createProduct($aceites, ['name' => 'Aceite B']);
 
-        $response = $this->get(route('site.catalog', ['categoria' => $llantas->id]));
+        $response = $this->get(route('site.catalog', ['categoria' => $cauchos->id]));
 
         $response->assertOk();
-        $response->assertViewHas('products', fn ($products) => $products->contains('id', $llanta->id) && ! $products->contains('name', 'Aceite B'));
-        $response->assertViewHas('selectedCategory', fn ($c) => $c && $c->id === $llantas->id);
+        $response->assertViewHas('products', fn ($products) => $products->contains('id', $caucho->id) && ! $products->contains('name', 'Aceite B'));
+        $response->assertViewHas('selectedCategory', fn ($c) => $c && $c->id === $cauchos->id);
     }
 
     /** Caso positivo: filtra por ruta SEO de categoría y marca visualmente la categoría seleccionada en lugar de Todos */
     public function test_filtra_por_ruta_seo_de_categoria_y_selecciona_la_categoria_activa(): void
     {
-        $llantas = $this->createCategory(['name' => 'Llantas de Moto']);
+        $cauchos = $this->createCategory(['name' => 'cauchos de Moto']);
         $aceites = $this->createCategory(['name' => 'Aceites']);
 
-        $llanta = $this->createProduct($llantas, ['name' => 'Llanta A']);
+        $caucho = $this->createProduct($cauchos, ['name' => 'caucho A']);
         $this->createProduct($aceites, ['name' => 'Aceite B']);
 
         $response = $this->get(route('site.catalog.category', [
-            'categoriaId' => $llantas->id,
-            'slug' => Str::slug($llantas->name),
+            'categoriaId' => $cauchos->id,
+            'slug' => Str::slug($cauchos->name),
         ]));
 
         $response->assertOk();
-        $response->assertViewHas('products', fn ($products) => $products->contains('id', $llanta->id) && ! $products->contains('name', 'Aceite B'));
-        $response->assertViewHas('selectedCategory', fn ($c) => $c && $c->id === $llantas->id);
+        $response->assertViewHas('products', fn ($products) => $products->contains('id', $caucho->id) && ! $products->contains('name', 'Aceite B'));
+        $response->assertViewHas('selectedCategory', fn ($c) => $c && $c->id === $cauchos->id);
 
         $html = $response->getContent();
         $dom = new \DOMDocument;
@@ -72,7 +72,7 @@ class SiteCatalogTest extends TestCase
         $this->assertStringNotContainsString('border-danger', $todosPill->getAttribute('class'));
 
         // La píldora de la categoría seleccionada sí debe tener border-danger
-        $selectedPill = $xpath->query("//a[contains(concat(' ', normalize-space(@class), ' '), ' category-pill-item ')][@data-category-name='llantas de moto']")->item(0);
+        $selectedPill = $xpath->query("//a[contains(concat(' ', normalize-space(@class), ' '), ' category-pill-item ')][@data-category-name='cauchos de moto']")->item(0);
         $this->assertNotNull($selectedPill);
         $this->assertStringContainsString('border-danger', $selectedPill->getAttribute('class'));
 
@@ -85,7 +85,7 @@ class SiteCatalogTest extends TestCase
     /** Caso positivo: página de inicio con productos destacados */
     public function test_la_pagina_de_inicio_muestra_productos_destacados(): void
     {
-        $product = $this->createProduct(null, ['name' => 'Llanta Destacada']);
+        $product = $this->createProduct(null, ['name' => 'caucho Destacada']);
 
         $response = $this->get(route('site.home'));
 
@@ -123,7 +123,7 @@ class SiteCatalogTest extends TestCase
     /** Caso positivo: todas las etiquetas <img> en las vistas de la página web pública tienen loading="lazy" */
     public function test_todas_las_imagenes_de_la_pagina_web_publica_tienen_loading_lazy(): void
     {
-        $category = $this->createCategory(['name' => 'Llantas']);
+        $category = $this->createCategory(['name' => 'cauchos']);
 
         // Producto con 1 sola imagen (cubre rama @elseif (count($urls) === 1))
         $singleImgProduct = $this->createProduct($category, [
@@ -166,10 +166,10 @@ class SiteCatalogTest extends TestCase
     /** Caso positivo: el buscador del catálogo busca por nombre, referencia y descripción, excluyendo inactivos */
     public function test_buscador_filtra_productos_por_nombre_referencia_y_descripcion(): void
     {
-        $llantas = $this->createCategory(['name' => 'Llantas']);
+        $cauchos = $this->createCategory(['name' => 'cauchos']);
         $aceites = $this->createCategory(['name' => 'Aceites']);
 
-        $byName = $this->createProduct($llantas, [
+        $byName = $this->createProduct($cauchos, [
             'name' => 'Coraza Pistera 700x25',
             'reference' => 'COR-700',
             'description' => 'Caucho liviano de ruta',
@@ -179,12 +179,12 @@ class SiteCatalogTest extends TestCase
             'reference' => 'REF-XZ99',
             'description' => 'Aceite para motor 4T',
         ]);
-        $byDesc = $this->createProduct($llantas, [
+        $byDesc = $this->createProduct($cauchos, [
             'name' => 'Neumático Todo Terreno',
             'reference' => 'NEU-29',
             'description' => 'Ideal para trocha y barro extremo',
         ]);
-        $this->createProduct($llantas, [
+        $this->createProduct($cauchos, [
             'name' => 'Coraza Inactiva',
             'reference' => 'COR-000',
             'is_active' => false,
@@ -214,20 +214,20 @@ class SiteCatalogTest extends TestCase
     /** Caso positivo: el buscador respeta la categoría seleccionada y la vista usa el buscador de producto */
     public function test_buscador_respeta_categoria_y_renderiza_input_de_producto(): void
     {
-        $llantas = $this->createCategory(['name' => 'Llantas']);
+        $cauchos = $this->createCategory(['name' => 'cauchos']);
         $aceites = $this->createCategory(['name' => 'Aceites']);
 
-        $llantaAlfa = $this->createProduct($llantas, ['name' => 'Llanta Alfa Pro']);
+        $cauchoAlfa = $this->createProduct($cauchos, ['name' => 'caucho Alfa Pro']);
         $this->createProduct($aceites, ['name' => 'Aceite Alfa Pro']);
 
         $response = $this->get(route('site.catalog.category', [
-            'categoriaId' => $llantas->id,
-            'slug' => Str::slug($llantas->name),
+            'categoriaId' => $cauchos->id,
+            'slug' => Str::slug($cauchos->name),
             'q' => 'Alfa Pro',
         ]));
 
         $response->assertOk();
-        $response->assertViewHas('products', fn ($p) => $p->count() === 1 && $p->contains('id', $llantaAlfa->id));
+        $response->assertViewHas('products', fn ($p) => $p->count() === 1 && $p->contains('id', $cauchoAlfa->id));
         $response->assertSee('id="productSearchInput"', false);
         $response->assertDontSee('id="categorySearchInput"', false);
     }
@@ -235,9 +235,9 @@ class SiteCatalogTest extends TestCase
     /** Caso positivo: petición AJAX devuelve JSON con HTML de productos e imágenes con loading="lazy" */
     public function test_buscador_ajax_devuelve_json_con_html_y_conteo(): void
     {
-        $category = $this->createCategory(['name' => 'Llantas']);
+        $category = $this->createCategory(['name' => 'cauchos']);
         $matching = $this->createProduct($category, [
-            'name' => 'Llanta Urbana 26',
+            'name' => 'caucho Urbana 26',
             'reference' => 'URB-26',
             'image_path' => 'products/urbana.jpg',
         ]);
@@ -303,12 +303,12 @@ class SiteCatalogTest extends TestCase
 
         $aceites = $this->createCategory(['name' => 'Aceites']);
         $calapies = $this->createCategory(['name' => 'Calapies']);
-        $llantas = $this->createCategory(['name' => 'Llantas']);
+        $cauchos = $this->createCategory(['name' => 'cauchos']);
 
         $aceite1 = $this->createProduct($aceites, ['name' => 'Aceite Z']);
         $calapieB = $this->createProduct($calapies, ['name' => 'Calapie B']);
         $calapieA = $this->createProduct($calapies, ['name' => 'Calapie A']);
-        $llanta1 = $this->createProduct($llantas, ['name' => 'Llanta 1']);
+        $caucho1 = $this->createProduct($cauchos, ['name' => 'caucho 1']);
 
         // Crear primer catálogo marcado para orden web
         $this->actingAs($admin)->post(route('catalogos.store'), [
@@ -316,8 +316,8 @@ class SiteCatalogTest extends TestCase
             'template' => 'default',
             'is_active' => '1',
             'use_for_public_order' => '1',
-            'category_order' => [(string) $calapies->id, (string) $llantas->id],
-            'products' => [$calapieB->id, $calapieA->id, $llanta1->id],
+            'category_order' => [(string) $calapies->id, (string) $cauchos->id],
+            'products' => [$calapieB->id, $calapieA->id, $caucho1->id],
         ])->assertRedirect(route('catalogos.index'));
 
         $catalog1 = Catalog::where('name', 'Catálogo Web 1')->firstOrFail();
@@ -329,15 +329,15 @@ class SiteCatalogTest extends TestCase
             'template' => 'default',
             'is_active' => '1',
             'use_for_public_order' => '1',
-            'category_order' => [(string) $llantas->id, (string) $calapies->id],
-            'products' => [$llanta1->id, $calapieB->id, $calapieA->id],
+            'category_order' => [(string) $cauchos->id, (string) $calapies->id],
+            'products' => [$caucho1->id, $calapieB->id, $calapieA->id],
         ])->assertRedirect(route('catalogos.index'));
 
         $catalog2 = Catalog::where('name', 'Catálogo Web 2')->firstOrFail();
         $this->assertFalse($catalog1->fresh()->use_for_public_order);
         $this->assertTrue($catalog2->use_for_public_order);
 
-        // Reactivar bandera en catalog1 usando togglePublicOrder: Calapies primero, luego Llantas, luego Aceites al final
+        // Reactivar bandera en catalog1 usando togglePublicOrder: Calapies primero, luego cauchos, luego Aceites al final
         $this->actingAs($admin)
             ->patch(route('catalogos.togglePublicOrder', $catalog1))
             ->assertRedirect();
@@ -348,15 +348,15 @@ class SiteCatalogTest extends TestCase
         $response = $this->get(route('site.catalog'));
         $response->assertOk();
 
-        // Orden de píldoras de categorías: Calapies -> Llantas -> Aceites
-        $response->assertViewHas('categories', function ($categories) use ($calapies, $llantas, $aceites) {
-            return $categories->pluck('id')->all() === [$calapies->id, $llantas->id, $aceites->id];
+        // Orden de píldoras de categorías: Calapies -> cauchos -> Aceites
+        $response->assertViewHas('categories', function ($categories) use ($calapies, $cauchos, $aceites) {
+            return $categories->pluck('id')->all() === [$calapies->id, $cauchos->id, $aceites->id];
         });
 
-        // Orden de productos: primero Calapies en orden del catálogo (Calapie B luego Calapie A), luego Llanta 1, luego Aceite Z
-        $response->assertViewHas('products', function ($products) use ($calapieB, $calapieA, $llanta1, $aceite1) {
+        // Orden de productos: primero Calapies en orden del catálogo (Calapie B luego Calapie A), luego caucho 1, luego Aceite Z
+        $response->assertViewHas('products', function ($products) use ($calapieB, $calapieA, $caucho1, $aceite1) {
             $this->assertSame(
-                [$calapieB->id, $calapieA->id, $llanta1->id, $aceite1->id],
+                [$calapieB->id, $calapieA->id, $caucho1->id, $aceite1->id],
                 $products->pluck('id')->all()
             );
 

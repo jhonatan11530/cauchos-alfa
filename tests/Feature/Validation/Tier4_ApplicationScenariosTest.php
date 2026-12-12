@@ -86,39 +86,39 @@ class Tier4_ApplicationScenariosTest extends TestCase
 
         // 2. Admin creates category
         $catRes = $this->actingAs($this->admin)->post(route('categoria.store'), [
-            'name' => 'Llantas de Carga Pesada',
+            'name' => 'cauchos de Carga Pesada',
             'description' => 'Categoría para vehículos comerciales de alto tonelaje',
             'is_active' => '1',
         ]);
         $catRes->assertRedirect(route('categoria.index'));
-        $category = Category::where('name', 'Llantas de Carga Pesada')->firstOrFail();
+        $category = Category::where('name', 'cauchos de Carga Pesada')->firstOrFail();
         $this->assertTrue($category->is_active);
 
         // 3. Admin creates product in the category
         $prodRes = $this->actingAs($this->admin)->post(route('productos.store'), [
             'category_id' => $category->id,
-            'name' => 'Llanta Radial 12R22.5 Reforzada',
+            'name' => 'caucho Radial 12R22.5 Reforzada',
             'reference' => 'RAD-12R225',
             'availability' => 'disponible',
-            'description' => 'Llanta diseñada para ejes de tracción en carretera mixta.',
+            'description' => 'caucho diseñada para ejes de tracción en carretera mixta.',
             'features' => '16 lonas, resistencia a cortes laterales.',
-            'image' => UploadedFile::fake()->create('llanta_12r225.jpg', 120, 'image/jpeg'),
+            'image' => UploadedFile::fake()->create('caucho_12r225.jpg', 120, 'image/jpeg'),
             'is_active' => '1',
         ]);
         $prodRes->assertRedirect(route('productos.index'));
-        $product = Product::where('name', 'Llanta Radial 12R22.5 Reforzada')->firstOrFail();
+        $product = Product::where('name', 'caucho Radial 12R22.5 Reforzada')->firstOrFail();
         $this->assertSame($category->id, $product->category_id);
 
         // 4. Admin updates product
         $updRes = $this->actingAs($this->admin)->put(route('productos.update', $product), [
-            'name' => 'Llanta Radial 12R22.5 Reforzada Plus',
+            'name' => 'caucho Radial 12R22.5 Reforzada Plus',
             'reference' => 'RAD-12R225-PLUS',
             'availability' => 'disponible',
             'is_active' => '1',
         ]);
         $updRes->assertRedirect(route('productos.index'));
         $product->refresh();
-        $this->assertSame('Llanta Radial 12R22.5 Reforzada Plus', $product->name);
+        $this->assertSame('caucho Radial 12R22.5 Reforzada Plus', $product->name);
 
         // 5. Admin creates catalog linking the product
         $catDocRes = $this->actingAs($this->admin)->post(route('catalogos.store'), [
@@ -163,8 +163,8 @@ class Tier4_ApplicationScenariosTest extends TestCase
         $client = Client::where('document', '901234888-9')->firstOrFail();
 
         // 3. Admin creates order with 2 products
-        $p1 = $this->createProduct(null, ['name' => 'Llanta Camión 1']);
-        $p2 = $this->createProduct(null, ['name' => 'Llanta Camión 2']);
+        $p1 = $this->createProduct(null, ['name' => 'caucho Camión 1']);
+        $p2 = $this->createProduct(null, ['name' => 'caucho Camión 2']);
 
         $orderRes = $this->post(route('pedidos.store'), [
             'client_id' => $client->id,
@@ -249,8 +249,8 @@ class Tier4_ApplicationScenariosTest extends TestCase
         $this->assertAuthenticatedAs($seller);
 
         // 3. Products available
-        $prodA = $this->createProduct(null, ['name' => 'Llanta MTB 29x2.25']);
-        $prodB = $this->createProduct(null, ['name' => 'Llanta Ruta 700x25c']);
+        $prodA = $this->createProduct(null, ['name' => 'caucho MTB 29x2.25']);
+        $prodB = $this->createProduct(null, ['name' => 'caucho Ruta 700x25c']);
 
         // 4. Seller adds products to cart from catalog & detail
         $this->actingAs($seller)->post(route('site.seller.add'), [
@@ -400,7 +400,7 @@ class Tier4_ApplicationScenariosTest extends TestCase
 
         // 2. Short prompt rejected (< 10 chars)
         $badPromptRes = $this->from(route('settings.index'))->put(route('settings.update'), [
-            'prompt_gemini' => 'llanta',
+            'prompt_gemini' => 'caucho',
         ]);
         $badPromptRes->assertRedirect(route('settings.index'));
         $badPromptRes->assertSessionHasErrors(['prompt_gemini']);

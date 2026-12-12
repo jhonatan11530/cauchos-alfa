@@ -188,7 +188,7 @@ class Tier1_SellerFormsValidationTest extends TestCase
 
     public function test_seller_product_detail_add_form_renders_action_and_csrf(): void
     {
-        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'llanta-test']));
+        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'caucho-test']));
         $response->assertOk();
         $response->assertSee('action="'.route('site.seller.add').'"', false);
         $response->assertSee('name="_token"', false);
@@ -196,7 +196,7 @@ class Tier1_SellerFormsValidationTest extends TestCase
 
     public function test_seller_product_detail_product_id_is_hidden_and_required(): void
     {
-        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'llanta-test']));
+        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'caucho-test']));
         $response->assertOk();
         $response->assertSee('name="product_id"', false);
         $response->assertSee('type="hidden"', false);
@@ -205,14 +205,14 @@ class Tier1_SellerFormsValidationTest extends TestCase
 
     public function test_seller_product_detail_quantity_is_required_and_digits(): void
     {
-        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'llanta-test']));
+        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'caucho-test']));
         $response->assertOk();
         $response->assertSee('name="quantity"', false);
     }
 
     public function test_seller_product_detail_quantity_minimum_is_one(): void
     {
-        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'llanta-test']));
+        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'caucho-test']));
         $response->assertOk();
         $response->assertSee('min="1"', false);
         $response->assertSee('min: 1', false);
@@ -221,18 +221,18 @@ class Tier1_SellerFormsValidationTest extends TestCase
     public function test_seller_product_detail_rejects_missing_or_zero_quantity(): void
     {
         $response = $this->actingAs($this->seller)
-            ->from(route('site.product', ['id' => $this->product->id, 'slug' => 'llanta-test']))
+            ->from(route('site.product', ['id' => $this->product->id, 'slug' => 'caucho-test']))
             ->post(route('site.seller.add'), [
                 'product_id' => $this->product->id,
                 'quantity' => -1,
             ]);
-        $response->assertRedirect(route('site.product', ['id' => $this->product->id, 'slug' => 'llanta-test']));
+        $response->assertRedirect(route('site.product', ['id' => $this->product->id, 'slug' => 'caucho-test']));
         $response->assertSessionHasErrors(['quantity']);
     }
 
     public function test_seller_product_detail_spanish_messages_contract(): void
     {
-        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'llanta-test']));
+        $response = $this->actingAs($this->seller)->get(route('site.product', ['id' => $this->product->id, 'slug' => 'caucho-test']));
         $response->assertOk();
         $response->assertSee('Ingresa la cantidad.', false);
         $response->assertSee('Solo se permiten números enteros.', false);

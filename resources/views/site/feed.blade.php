@@ -3,15 +3,15 @@
     <channel>
         <title>Cauchos Alfa</title>
         <link>{{ url('/') }}</link>
-        <description>Catálogo de cauchos, llantas y repuestos para motos y bicicletas.</description>
+        <description>Catálogo de cauchos, cauchos y repuestos para motos y bicicletas.</description>
         @foreach($products as $product)
             <item>
                 <title><![CDATA[{{ $product->name }}]]></title>
                 <link>{{ route('site.product', ['slug' => \Illuminate\Support\Str::slug($product->name), 'id' => $product->id]) }}</link>
-                <description><![CDATA[{{ $product->description ?? 'Repuesto o llanta de alta calidad.' }}]]></description>
+                <description><![CDATA[{{ $product->description ?? 'Repuesto o caucho de alta calidad.' }}]]></description>
                 <g:id>{{ $product->id }}</g:id>
                 <g:title><![CDATA[{{ $product->name }}]]></g:title>
-                <g:description><![CDATA[{{ $product->description ?? 'Repuesto o llanta de alta calidad.' }}]]></g:description>
+                <g:description><![CDATA[{{ $product->description ?? 'Repuesto o caucho de alta calidad.' }}]]></g:description>
                 <g:link>{{ route('site.product', ['slug' => \Illuminate\Support\Str::slug($product->name), 'id' => $product->id]) }}</g:link>
                 @if(count($product->imageUrls()) > 0)
                 <g:image_link>{{ $product->imageUrls()[0] }}</g:image_link>

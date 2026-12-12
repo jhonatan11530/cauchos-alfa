@@ -149,7 +149,7 @@ class Tier1_AdminFormsValidationTest extends TestCase
 
     public function test_admin_category_edit_form_renders_put_method_spoofing(): void
     {
-        $category = $this->createCategory(['name' => 'Neumáticos Agrícolas']);
+        $category = $this->createCategory(['name' => 'cauchos Agrícolas']);
         $response = $this->actingAs($this->admin)->get(route('categoria.edit', $category));
         $response->assertOk();
         $response->assertSee('action="'.route('categoria.update', $category).'"', false);

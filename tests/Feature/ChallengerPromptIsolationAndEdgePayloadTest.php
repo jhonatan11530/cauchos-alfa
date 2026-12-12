@@ -167,7 +167,7 @@ class ChallengerPromptIsolationAndEdgePayloadTest extends TestCase
         $this->stripEnvironmentPrompt();
         $this->authenticateAdminUser();
 
-        $multibytePrompt = '¡Atención, Cauchos Alfa! Válvulas, neumáticos, cuñas cónicas y piñones con alineación a 0° de inclinación. '
+        $multibytePrompt = '¡Atención, Cauchos Alfa! Válvulas, cauchos, cuñas cónicas y piñones con alineación a 0° de inclinación. '
             .'Conservar proporciones, texturas, iluminación óptima y diseño único sobre fondo blanco puro: '
             .'á é í ó ú ñ Á É Í Ó Ú Ñ ¿ ¡ ° « »';
 

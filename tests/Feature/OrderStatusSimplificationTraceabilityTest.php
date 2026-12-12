@@ -138,7 +138,7 @@ class OrderStatusSimplificationTraceabilityTest extends TestCase
             'previous_status_id' => $creado->id,
             'new_status_id' => $prepId,
             'user_id' => $this->admin->id,
-            'observation' => 'Alistando llantas en bodega.',
+            'observation' => 'Alistando cauchos en bodega.',
             'changed_at' => now()->subHours(2),
         ]);
 
@@ -203,7 +203,7 @@ class OrderStatusSimplificationTraceabilityTest extends TestCase
 
         $this->assertSame($creado->id, $h2->previous_status_id);
         $this->assertSame($proceso->id, $h2->new_status_id);
-        $this->assertSame('Alistando llantas en bodega. [Estado original: Pedido en preparacion]', $h2->observation);
+        $this->assertSame('Alistando cauchos en bodega. [Estado original: Pedido en preparacion]', $h2->observation);
         // Verify tag was NOT duplicated on second migration run
         $this->assertSame(1, substr_count($h2->observation, '[Estado original:'));
 

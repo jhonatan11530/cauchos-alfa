@@ -38,10 +38,10 @@ class SiteSeoAndFeedTest extends TestCase
 
     public function test_product_jsonld_escapes_quotes_and_newlines_safely(): void
     {
-        $category = $this->createCategory(['name' => 'Llantas MTB']);
+        $category = $this->createCategory(['name' => 'cauchos MTB']);
         $product = Product::create([
             'category_id' => $category->id,
-            'name' => 'Llanta 26" x 2.10" Chaoyang "Pro"',
+            'name' => 'caucho 26" x 2.10" Chaoyang "Pro"',
             'reference' => 'REF-"ABC-123"',
             'description' => "Descripción con \"comillas dobles\",\n saltos de línea y 'comillas simples'.",
             'price' => 85000,
@@ -50,7 +50,7 @@ class SiteSeoAndFeedTest extends TestCase
         ]);
 
         $response = $this->get(route('site.product', [
-            'slug' => 'llanta-26-x-210-chaoyang-pro',
+            'slug' => 'caucho-26-x-210-chaoyang-pro',
             'id' => $product->id,
         ]));
 
@@ -67,7 +67,7 @@ class SiteSeoAndFeedTest extends TestCase
         $this->assertSame(JSON_ERROR_NONE, json_last_error(), 'JSON-LD must be syntactically valid JSON: '.json_last_error_msg());
         $this->assertSame('https://schema.org', $data['@context']);
         $this->assertSame('Product', $data['@type']);
-        $this->assertSame('Llanta 26" x 2.10" Chaoyang "Pro"', $data['name']);
+        $this->assertSame('caucho 26" x 2.10" Chaoyang "Pro"', $data['name']);
         $this->assertSame('REF-"ABC-123"', $data['sku']);
         $this->assertStringContainsString('Descripción con "comillas dobles"', $data['description']);
         $this->assertSame('0', $data['offers']['price']);
@@ -79,7 +79,7 @@ class SiteSeoAndFeedTest extends TestCase
         $category = $this->createCategory(['name' => 'Accesorios']);
         $product = Product::create([
             'category_id' => $category->id,
-            'name' => 'Llanta </script><script>alert(1)</script>',
+            'name' => 'caucho </script><script>alert(1)</script>',
             'reference' => 'XSS-TEST-001',
             'description' => 'Descripción segura </script>',
             'price' => 120000,
@@ -88,7 +88,7 @@ class SiteSeoAndFeedTest extends TestCase
         ]);
 
         $response = $this->get(route('site.product', [
-            'slug' => 'llanta',
+            'slug' => 'caucho',
             'id' => $product->id,
         ]));
 
@@ -106,14 +106,14 @@ class SiteSeoAndFeedTest extends TestCase
         $this->assertIsArray($data);
         $this->assertSame('https://schema.org', $data['@context']);
         $this->assertSame('Product', $data['@type']);
-        $this->assertSame('Llanta </script><script>alert(1)</script>', $data['name']);
+        $this->assertSame('caucho </script><script>alert(1)</script>', $data['name']);
         // Verify raw HTML output does NOT contain literal unescaped closing script tag inside the JSON string
         $this->assertStringNotContainsString('</script><script>', $jsonString, 'JSON-LD must escape tag delimiters to prevent XSS breakout.');
     }
 
     public function test_sitemap_returns_valid_xml_headers_and_trimmed_locs(): void
     {
-        $category = $this->createCategory(['name' => 'Llantas Tubeless']);
+        $category = $this->createCategory(['name' => 'cauchos Tubeless']);
 
         $response = $this->get('/sitemap.xml');
         $response->assertOk();
@@ -142,7 +142,7 @@ class SiteSeoAndFeedTest extends TestCase
 
     public function test_feed_returns_valid_xml_headers_and_canonical_product_links(): void
     {
-        $category = $this->createCategory(['name' => 'Neumáticos']);
+        $category = $this->createCategory(['name' => 'cauchos']);
         $product = Product::create([
             'category_id' => $category->id,
             'name' => 'Neumático 700x25c Válvula Presta',
@@ -190,18 +190,18 @@ class SiteSeoAndFeedTest extends TestCase
 
     public function test_sitemap_includes_active_products_with_images_and_invalidates_cache_on_changes(): void
     {
-        $category = $this->createCategory(['name' => 'Llantas Moto']);
+        $category = $this->createCategory(['name' => 'cauchos Moto']);
         $activeProduct = Product::create([
             'category_id' => $category->id,
-            'name' => 'Llanta Urbana 90/90-18',
+            'name' => 'caucho Urbana 90/90-18',
             'reference' => 'LL-URB-18',
-            'image_path' => 'products/llanta-urbana.webp',
+            'image_path' => 'products/caucho-urbana.webp',
             'availability' => 'disponible',
             'is_active' => true,
         ]);
         $inactiveProduct = Product::create([
             'category_id' => $category->id,
-            'name' => 'Llanta Oculta Inactiva',
+            'name' => 'caucho Oculta Inactiva',
             'reference' => 'LL-INAC',
             'availability' => 'agotado',
             'is_active' => false,
@@ -211,13 +211,13 @@ class SiteSeoAndFeedTest extends TestCase
         $response->assertOk();
         $content = $response->getContent();
 
-        $expectedUrl = route('site.product', ['slug' => 'llanta-urbana-9090-18', 'id' => $activeProduct->id]);
-        $excludedUrl = route('site.product', ['slug' => 'llanta-oculta-inactiva', 'id' => $inactiveProduct->id]);
+        $expectedUrl = route('site.product', ['slug' => 'caucho-urbana-9090-18', 'id' => $activeProduct->id]);
+        $excludedUrl = route('site.product', ['slug' => 'caucho-oculta-inactiva', 'id' => $inactiveProduct->id]);
 
         $this->assertStringContainsString($expectedUrl, $content);
         $this->assertStringNotContainsString($excludedUrl, $content);
         $this->assertStringContainsString('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"', $content);
-        $this->assertStringContainsString('products/llanta-urbana.webp', $content);
+        $this->assertStringContainsString('products/caucho-urbana.webp', $content);
 
         // Validar que sea XML bien formado incluyendo el namespace image
         libxml_use_internal_errors(true);

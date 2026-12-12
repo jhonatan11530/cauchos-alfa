@@ -34,7 +34,7 @@ class ImportController extends Controller
             $headers = ['Nombre', 'Referencia', 'Categoria', 'Descripcion', 'Caracteristicas', 'Disponibilidad'];
             $sample = [
                 ['Llanta MTB 29 x 2.25', 'LL-29-MTB', 'Llantas Bicicleta', 'Llanta para terreno mixto con excelente agarre', 'Aro 29, Ancho 2.25, Tubeless ready', 'disponible'],
-                ['Neumático Moto 17', 'NE-MOTO-17', 'Neumáticos Moto', 'Neumático reforzado para moto urbana', 'Rin 17, Válvula curva', 'disponible'],
+                ['Caucho Moto 17', 'NE-MOTO-17', 'Caucho Moto', 'Caucho reforzado para moto urbana', 'Rin 17, Válvula curva', 'disponible'],
             ];
 
             return $this->csvHandler->streamDownload('plantilla_productos.csv', $headers, $sample);

@@ -175,7 +175,7 @@ class CatalogPdfTest extends TestCase
         $this->assertFileExists(resource_path('views/admin/catalogs/templates/catalogo-web.blade.php'));
 
         $admin = $this->createAdmin();
-        $category = $this->createCategory(['name' => 'Llantas']);
+        $category = $this->createCategory(['name' => 'Cauchos']);
         $product = $this->createProduct($category, ['name' => 'LLANTA_LEGACY_01']);
 
         foreach (['modern', 'classic'] as $legacyTemplate) {

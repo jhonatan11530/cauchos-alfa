@@ -4,10 +4,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Cauchos Alfa | Fábrica y Distribuidor de Llantas para Motos y Bicicletas')</title>
+    <title>@yield('title', 'Cauchos Alfa | Fábrica y Distribuidor de Cauchos para Motos y Bicicletas')</title>
     <meta name="google-site-verification" content="29v5bm7axdRaGKn_W81TiVpHGptO6pPlljdlvhmM-rc" />
     <meta name="description" content="@yield('description', 'Fabricantes e importadores directos de cauchos para motos y bicicletas en Colombia. Distribución mayorista en Cali.')">
-    <meta property="og:title" content="@yield('title', 'Cauchos Alfa | Fábrica y Distribuidor de Llantas para Motos y Bicicletas')">
+    <meta property="og:title" content="@yield('title', 'Cauchos Alfa | Fábrica y Distribuidor de Cauchos para Motos y Bicicletas')">
     <meta property="og:description" content="@yield('description', 'Fabricantes y distribuidores mayoristas de cauchos para motos. Calidad premium desde Cali para toda Colombia.')">
     <meta property="og:type" content="website">
     <meta property="og:image" content="{{ \App\Support\AssetVersion::url('img/hero-bike.png') }}">

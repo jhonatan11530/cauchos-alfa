@@ -52,7 +52,7 @@ trait CreatesSystemData
     protected function createCategory(array $attributes = []): Category
     {
         return Category::create(array_merge([
-            'name' => 'Llantas',
+            'name' => 'Cauchos',
             'is_active' => true,
         ], $attributes));
     }

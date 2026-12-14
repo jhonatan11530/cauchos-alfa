@@ -8,7 +8,7 @@ Cauchos Alfa es un distribuidor líder de Caucho de alta gama en Bogotá, Colomb
 Contamos con las mejores marcas y tecnologías del mercado mundial. Nuestro catálogo está en constante actualización (2026) y ofrece:
 - Cauchos de alto rendimiento para asfalto.
 - Cauchos todo-terreno (AT/MT) para camionetas y 4x4.
-- Llantas de ultra alta durabilidad.
+- Cauchos de ultra alta durabilidad.
 
 Puedes consultar nuestro catálogo en línea en: `/catalogo`
 

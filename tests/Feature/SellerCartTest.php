@@ -33,7 +33,7 @@ class SellerCartTest extends TestCase
             'is_active' => true,
         ]);
 
-        $category = Category::create(['name' => 'Llantas', 'is_active' => true]);
+        $category = Category::create(['name' => 'Cauchos', 'is_active' => true]);
 
         $this->product = Product::create([
             'category_id' => $category->id,

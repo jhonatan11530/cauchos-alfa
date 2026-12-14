@@ -30,7 +30,7 @@ class SellerCatalogDownloadTest extends TestCase
      */
     public function test_authenticated_seller_can_download_latest_active_catalog_pdf(): void
     {
-        $category = $this->createCategory(['name' => 'Llantas']);
+        $category = $this->createCategory(['name' => 'Cauchos']);
         $product = $this->createProduct($category, ['name' => 'Llanta Pistera 26x1.50']);
 
         $catalog = Catalog::create([

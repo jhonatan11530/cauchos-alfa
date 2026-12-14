@@ -119,23 +119,23 @@ class AdminProductSearchTest extends TestCase
     /** Caso positivo: filtra productos por categoría seleccionada */
     public function test_filtrado_por_categoria_id(): void
     {
-        $catLlantas = $this->createCategory(['name' => 'Llantas']);
+        $catCauchos = $this->createCategory(['name' => 'Cauchos']);
         $catBujes = $this->createCategory(['name' => 'Bujes']);
 
-        $prodLlantas1 = $this->createProduct($catLlantas, ['name' => 'Llanta Radial']);
-        $prodLlantas2 = $this->createProduct($catLlantas, ['name' => 'Llanta Convencional']);
+        $prodCauchos1 = $this->createProduct($catCauchos, ['name' => 'Llanta Radial']);
+        $prodCauchos2 = $this->createProduct($catCauchos, ['name' => 'Llanta Convencional']);
         $prodBuje = $this->createProduct($catBujes, ['name' => 'Buje Central']);
 
-        $response = $this->actingAs($this->admin)->get(route('productos.index', ['category_id' => $catLlantas->id]));
+        $response = $this->actingAs($this->admin)->get(route('productos.index', ['category_id' => $catCauchos->id]));
 
         $response->assertOk();
-        $response->assertViewHas('products', function (LengthAwarePaginator $products) use ($prodLlantas1, $prodLlantas2, $prodBuje) {
-            return $products->contains('id', $prodLlantas1->id)
-                && $products->contains('id', $prodLlantas2->id)
+        $response->assertViewHas('products', function (LengthAwarePaginator $products) use ($prodCauchos1, $prodCauchos2, $prodBuje) {
+            return $products->contains('id', $prodCauchos1->id)
+                && $products->contains('id', $prodCauchos2->id)
                 && ! $products->contains('id', $prodBuje->id);
         });
 
-        $response->assertSee('value="'.$catLlantas->id.'" selected', false);
+        $response->assertSee('value="'.$catCauchos->id.'" selected', false);
     }
 
     /** Caso límite: category_id vacío (Todas las categorías) devuelve todos los productos */
@@ -183,7 +183,7 @@ class AdminProductSearchTest extends TestCase
     /** Caso positivo: la paginación conserva los parámetros de búsqueda mediante withQueryString() */
     public function test_paginacion_conserva_parametros_de_busqueda_con_with_query_string(): void
     {
-        $cat = $this->createCategory(['name' => 'Llantas']);
+        $cat = $this->createCategory(['name' => 'Cauchos']);
 
         // Creamos 15 productos que coincidan para forzar 2 páginas (10 por página)
         for ($i = 1; $i <= 15; $i++) {
@@ -234,7 +234,7 @@ class AdminProductSearchTest extends TestCase
     /** Caso positivo: filtra productos por disponibilidad y por estado activo/inactivo */
     public function test_filtrado_por_disponibilidad_y_estado_activo(): void
     {
-        $cat = $this->createCategory(['name' => 'Llantas']);
+        $cat = $this->createCategory(['name' => 'Cauchos']);
 
         $activeAvailable = $this->createProduct($cat, [
             'name' => 'Prod Activo Disponible',

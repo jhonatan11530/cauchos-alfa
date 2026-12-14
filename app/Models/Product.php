@@ -58,9 +58,9 @@ class Product extends Model
     }
 
     /**
-     * Resuelve la URL pública correcta del almacenamiento público.
+     * Resuelve la URL pública correcta del almacenamiento público con cache-busting opcional.
      */
-    public static function getStorageUrl(?string $path): string
+    public static function getStorageUrl(?string $path, int|string|null $version = null): string
     {
         if (empty($path)) {
             return '';
@@ -72,24 +72,37 @@ class Product extends Model
 
         // Strip leading slashes and any duplicate storage prefixes
         $cleanPath = preg_replace('#^(public/|storage/)+#', '', ltrim($path, '/'));
+        $url = Storage::disk('public')->url($cleanPath);
 
-        return Storage::disk('public')->url($cleanPath);
+        if ($version === null && Storage::disk('public')->exists($cleanPath)) {
+            $version = Storage::disk('public')->lastModified($cleanPath);
+        }
+
+        if ($version !== null && $version !== '') {
+            $separator = str_contains($url, '?') ? '&' : '?';
+            $url .= $separator.'v='.rawurlencode((string) $version);
+        }
+
+        return $url;
     }
 
     /**
-     * URLs de todas las imágenes del producto (galería nueva + imagen antigua).
+     * URLs de todas las imágenes del producto (galería nueva + imagen antigua) con versión.
      */
     public function imageUrls(): array
     {
         $urls = [];
+        $productVersion = $this->updated_at?->timestamp;
 
         if ($this->flyer_path) {
-            $urls[] = self::getStorageUrl($this->flyer_path);
+            $urls[] = self::getStorageUrl($this->flyer_path, $productVersion);
         } elseif ($this->image_path) {
-            $urls[] = self::getStorageUrl($this->image_path);
+            $urls[] = self::getStorageUrl($this->image_path, $productVersion);
         }
 
-        $galleryUrls = $this->images->map(fn (ProductImage $img) => self::getStorageUrl($img->path))->all();
+        $galleryUrls = $this->images
+            ->map(fn (ProductImage $img) => self::getStorageUrl($img->path, $img->updated_at?->timestamp ?? $productVersion))
+            ->all();
 
         return array_merge($urls, $galleryUrls);
     }

@@ -9,7 +9,7 @@
               "@@context": "https://schema.org",
               "@@type": ["AutoPartsStore", "BicycleStore"],
               "name": "Cauchos Alfa",
-              "image": {!!json_encode(asset('img/hero-bike.png'))!!},
+              "image": {!!json_encode(\App\Support\AssetVersion::url('img/hero-bike.png'))!!},
               "@@id": {!!json_encode(url('/'))!!},
               "url": {!!json_encode(url('/'))!!},
               "telephone": "+573128416915",
@@ -69,7 +69,7 @@
                 </div>
                 <div class="col-lg-6">
                     <div class="p-2" style="border: 2px solid var(--bike-red); border-radius: 28px; overflow: hidden;">
-                        <img src="{{ asset('img/motorcycle.png') }}"
+                        <img src="{{ \App\Support\AssetVersion::url('img/motorcycle.png') }}"
                             alt="Venta de Cauchos para motocicletas de Alto Rendimiento en Cali" class="img-fluid rounded"
                             loading="lazy" style="filter: grayscale(0.5); transition: 0.3s;"
                             onmouseover="this.style.filter='grayscale(0)'" onmouseout="this.style.filter='grayscale(0.5)'">

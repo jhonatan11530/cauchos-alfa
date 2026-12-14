@@ -10,13 +10,13 @@
     <meta property="og:title" content="@yield('title', 'Cauchos Alfa | Fábrica y Distribuidor de Llantas para Motos y Bicicletas')">
     <meta property="og:description" content="@yield('description', 'Fabricantes y distribuidores mayoristas de cauchos para motos. Calidad premium desde Cali para toda Colombia.')">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="{{ asset('img/hero-bike.png') }}">
+    <meta property="og:image" content="{{ \App\Support\AssetVersion::url('img/hero-bike.png') }}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="{{ asset('img/hero-bike.png') }}">
+    <meta name="twitter:image" content="{{ \App\Support\AssetVersion::url('img/hero-bike.png') }}">
     <link rel="canonical" href="{{ url()->current() }}">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ route('site.sitemap') }}">
     <link rel="alternate" type="application/rss+xml" title="Catálogo Cauchos Alfa" href="{{ route('site.feed') }}">
-    <link rel="shortcut icon" href="{{ asset('img/favicon.ico') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ \App\Support\AssetVersion::url('img/favicon.ico') }}" type="image/x-icon">
 
     @yield('schema')
 

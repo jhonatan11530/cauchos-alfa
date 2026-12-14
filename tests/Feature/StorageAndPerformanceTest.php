@@ -172,4 +172,61 @@ class StorageAndPerformanceTest extends TestCase
         // With withCount, it takes exactly 2 queries (1 count total + 1 select with products_count subquery).
         $this->assertLessThanOrEqual(3, count($queries), 'Category index query count exceeded limit, possible N+1 query detected');
     }
+
+    public function test_image_urls_include_version_parameter_for_cache_busting(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/versioned.webp', 'fake-webp-bytes');
+
+        $urlWithAutoMtime = Product::getStorageUrl('products/versioned.webp');
+        $this->assertStringContainsString('?v=', $urlWithAutoMtime);
+
+        $urlWithExplicitVersion = Product::getStorageUrl('products/versioned.webp', 123456);
+        $this->assertStringEndsWith('?v=123456', $urlWithExplicitVersion);
+
+        $category = $this->createCategory();
+        $product = $this->createProduct($category, [
+            'image_path' => 'products/versioned.webp',
+        ]);
+
+        $initialTimestamp = $product->updated_at->timestamp;
+        $urls = $product->imageUrls();
+        $this->assertCount(1, $urls);
+        $this->assertStringContainsString('?v='.$initialTimestamp, $urls[0]);
+
+        // Simular actualización del producto: la URL debe reflejar el nuevo timestamp
+        $this->travel(5)->seconds();
+        $product->update(['name' => 'Producto Con Foto Actualizada']);
+        $updatedUrls = $product->fresh()->imageUrls();
+        $this->assertNotSame($urls[0], $updatedUrls[0]);
+
+        // Simular creación de imagen en galería: ProductImage::$touches actualiza updated_at del producto
+        $previousProductUpdatedAt = $product->fresh()->updated_at;
+        $this->travel(5)->seconds();
+        $galleryImage = $product->images()->create([
+            'path' => 'products/versioned.webp',
+            'sort_order' => 1,
+        ]);
+        $this->assertTrue($product->fresh()->updated_at->gt($previousProductUpdatedAt));
+        $this->assertStringContainsString('?v='.$galleryImage->updated_at->timestamp, $product->fresh()->imageUrls()[1]);
+    }
+
+    public function test_asset_version_helper_appends_mtime_for_public_images(): void
+    {
+        $url = \App\Support\AssetVersion::url('img/favicon.ico');
+        $this->assertStringContainsString('img/favicon.ico?v=', $url);
+
+        $missingUrl = \App\Support\AssetVersion::url('img/no-existe-archivo.png');
+        $this->assertStringNotContainsString('?v=', $missingUrl);
+    }
+
+    public function test_public_htaccess_configures_long_term_image_cache_headers(): void
+    {
+        $htaccess = file_get_contents(public_path('.htaccess'));
+        $this->assertNotFalse($htaccess);
+        $this->assertStringContainsString('mod_expires.c', $htaccess);
+        $this->assertStringContainsString('mod_headers.c', $htaccess);
+        $this->assertStringContainsString('public, max-age=31536000, immutable', $htaccess);
+        $this->assertStringContainsString('image/webp "access plus 1 year"', $htaccess);
+    }
 }

@@ -9,6 +9,8 @@ class ProductImage extends Model
 {
     protected $fillable = ['product_id', 'path', 'sort_order'];
 
+    protected $touches = ['product'];
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

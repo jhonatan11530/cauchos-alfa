@@ -46,7 +46,7 @@
 
                             <div class="form-group px-0" style="text-transform: none;">
                                 <label for="prompt_gemini" class="font-weight-bold">
-                                    Contenido del Prompt:
+                                    Contenido del Prompt: <span class="text-danger">*</span>
                                 </label>
                                 <textarea
                                     name="prompt_gemini"

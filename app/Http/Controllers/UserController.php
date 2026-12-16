@@ -80,7 +80,7 @@ class UserController extends Controller
         return $request->validate([
             'role_id' => ['nullable', 'exists:roles,id'],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
+            'email' => ['required', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
             'seller_code' => ['nullable', 'string', 'max:50', Rule::unique('users')->ignore($user)],
             'password' => [$user ? 'nullable' : 'required', 'string', 'min:8'],

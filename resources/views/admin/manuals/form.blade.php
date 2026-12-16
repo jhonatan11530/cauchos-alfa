@@ -23,7 +23,7 @@
 
                         <div class="row">
                             <div class="form-group col-md-6">
-                                <label>Título *</label>
+                                <label>Título <span class="text-danger">*</span></label>
                                 <input type="text" name="title" class="form-control"
                                     value="{{ old('title', $manual->title) }}" required maxlength="255">
                             </div>
@@ -48,7 +48,7 @@
                             </div>
 
                             <div class="form-group col-md-12">
-                                <label>Archivo PDF {{ $manual->exists ? '(opcional, deja vacío para conservar el actual)' : '*' }}</label>
+                                <label>Archivo PDF {!! $manual->exists ? '(opcional, deja vacío para conservar el actual)' : '<span class="text-danger">*</span>' !!}</label>
                                 <input type="file" name="file" class="form-control" accept="application/pdf"
                                     {{ $manual->exists ? '' : 'required' }}>
                                 <small class="form-text text-muted">Formato permitido: PDF. Tamaño máximo: 20 MB.</small>

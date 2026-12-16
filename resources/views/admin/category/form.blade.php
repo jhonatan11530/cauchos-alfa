@@ -8,7 +8,7 @@
             <form id="category-form" action="{{ $category->exists ? route('categoria.update', $category) : route('categoria.store') }}" method="POST">
                 @csrf
                 @if ($category->exists) @method('PUT') @endif
-                <div class="form-group"><label>Nombre</label><input name="name" class="form-control" value="{{ old('name', $category->name) }}" required></div>
+                <div class="form-group"><label>Nombre <span class="text-danger">*</span></label><input name="name" class="form-control" value="{{ old('name', $category->name) }}" required></div>
                 <div class="form-group"><label>Descripción</label><textarea name="description" class="form-control">{{ old('description', $category->description) }}</textarea></div>
                 <div class="form-group"><label><input type="checkbox" name="is_active" value="1" {{ old('is_active', $category->is_active ?? true) ? 'checked' : '' }}> Activa</label></div>
                 <button class="btn btn-primary">Guardar</button>

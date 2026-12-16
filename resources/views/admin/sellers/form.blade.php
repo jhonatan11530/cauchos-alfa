@@ -16,12 +16,12 @@
                         @method('PUT')
                     @endif
                     <div class="row">
-                        <div class="form-group col-md-6"><label>Nombre</label><input name="name" class="form-control"
+                        <div class="form-group col-md-6"><label>Nombre <span class="text-danger">*</span></label><input name="name" class="form-control"
                                 value="{{ old('name', $seller->name) }}" required></div>
                         <div class="form-group col-md-6"><label>Teléfono</label><input name="phone" class="form-control"
                                 value="{{ old('phone', $seller->phone) }}"></div>
                         <div class="form-group col-md-6">
-                            <label>Código de acceso (con este código el vendedor ingresa desde la web)</label>
+                            <label>Código de acceso (con este código el vendedor ingresa desde la web) <span class="text-danger">*</span></label>
                             <input name="seller_code" class="form-control" value="{{ old('seller_code', $suggestedCode) }}"
                                 required>
                             @error('seller_code')

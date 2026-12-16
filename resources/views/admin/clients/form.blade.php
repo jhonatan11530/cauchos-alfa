@@ -9,7 +9,7 @@
                 @csrf
                 @if ($client->exists) @method('PUT') @endif
                 <div class="row">
-                    <div class="form-group col-md-6"><label>Nombre</label><input name="name" class="form-control" value="{{ old('name', $client->name) }}" required></div>
+                    <div class="form-group col-md-6"><label>Nombre <span class="text-danger">*</span></label><input name="name" class="form-control" value="{{ old('name', $client->name) }}" required></div>
                     <div class="form-group col-md-6"><label>Documento/NIT</label><input name="document" class="form-control" value="{{ old('document', $client->document) }}"></div>
                     <div class="form-group col-md-6"><label>Correo</label><input type="email" name="email" class="form-control" value="{{ old('email', $client->email) }}"></div>
                     <div class="form-group col-md-6"><label>Teléfono</label><input name="phone" class="form-control" value="{{ old('phone', $client->phone) }}"></div>

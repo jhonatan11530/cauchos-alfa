@@ -16,7 +16,7 @@
                         @method('PUT')
                     @endif
                     <div class="row">
-                        <div class="form-group col-md-12"><label>Nombre</label><input name="name" class="form-control"
+                        <div class="form-group col-md-12"><label>Nombre <span class="text-danger">*</span></label><input name="name" class="form-control"
                                 value="{{ old('name', $product->name) }}" required></div>
                         <div class="form-group col-md-6"><label>Referencia</label><input name="reference"
                                 class="form-control" value="{{ old('reference', $product->reference) }}"></div>

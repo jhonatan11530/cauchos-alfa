@@ -24,7 +24,7 @@
                     <input name="code" class="form-control" value="{{ old('code', $order->code) }}" placeholder="Automatico si se deja vacio">
                 </div>
                 <div class="form-group col-md-3">
-                    <label>Cliente</label>
+                    <label>Cliente <span class="text-danger">*</span></label>
                     <select name="client_id" id="client-select" class="form-control" required>
                         <option value="">Seleccionar cliente...</option>
                         @foreach ($clients as $client)
@@ -35,7 +35,7 @@
                     </select>
                 </div>
                 <div class="form-group col-md-3">
-                    <label>Tipo de Facturación</label>
+                    <label>Tipo de Facturación <span class="text-danger">*</span></label>
                     <select name="billing_type" class="form-control" required>
                         <option value="remision" @selected(old('billing_type', $order->billing_type ?? 'remision') == 'remision')>Remisión</option>
                         <option value="factura_electronica" @selected(old('billing_type', $order->billing_type ?? 'remision') == 'factura_electronica')>Factura Electrónica</option>
@@ -53,7 +53,7 @@
 
             <hr>
             <h4>Productos del pedido</h4>
-            <div class="row">
+            <div class="row mb-6">
                 <div class="form-group col-md-12">
                     <label class="fw-bold">Buscar producto por código (referencia) o nombre</label>
                     <select id="product-search-select" class="form-control">
@@ -79,10 +79,10 @@
                 $productsById = $products->keyBy('id');
             @endphp
 
-            <div class="table-responsive">
+                        <div class="table-responsive">
                 <table class="table table-bordered" id="items-table">
-                    <thead>
-                        <tr>
+                    <thead class="bg-primary">
+                        <tr class="text-white">
                             <th style="width: 180px">Código / Ref.</th>
                             <th>Producto</th>
                             <th style="width: 140px">Cantidad</th>
@@ -118,13 +118,13 @@
                     </tbody>
                 </table>
             </div>
-
+            
             <div class="mt-4">
                 <button class="btn btn-primary">Guardar</button>
                 <a href="{{ route('pedidos.index') }}" class="btn btn-secondary">Cancelar</a>
             </div>
         </form>
-    </div></div></div>
+    </div>
 @endsection
 @push('scripts')
 <script>

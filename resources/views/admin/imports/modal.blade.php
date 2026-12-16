@@ -24,7 +24,7 @@
                     </div>
 
                     <div class="form-group px-0">
-                        <label for="csv_file" class="font-weight-bold">Seleccionar archivo CSV:</label>
+                        <label for="csv_file" class="font-weight-bold">Seleccionar archivo CSV: <span class="text-danger">*</span></label>
                         <input type="file" name="file" id="csv_file" class="form-control-file border p-2 rounded" accept=".csv,text/csv,text/plain" required>
                         <small class="form-text text-muted mt-2">
                             Formato admitido: <strong>.csv</strong> (delimitado por coma o punto y coma, codificación UTF-8). Tamaño máx: 5MB.

@@ -13,9 +13,9 @@
                 </div>
             @endif
             <div class="row">
-                <div class="form-group col-md-6"><label>Nombre</label><input name="name" class="form-control" value="{{ old('name', $status->name) }}" {{ ($status->exists && $status->isCritical()) ? 'readonly' : '' }} required></div>
-                <div class="form-group col-md-3"><label>Color</label><input type="color" name="color" class="form-control" value="{{ old('color', $status->color ?: '#1572e8') }}" required></div>
-                <div class="form-group col-md-3"><label>Orden</label><input type="number" min="0" name="sort_order" class="form-control" value="{{ old('sort_order', $status->sort_order ?? 0) }}" required></div>
+                <div class="form-group col-md-6"><label>Nombre <span class="text-danger">*</span></label><input name="name" class="form-control" value="{{ old('name', $status->name) }}" {{ ($status->exists && $status->isCritical()) ? 'readonly' : '' }} required></div>
+                <div class="form-group col-md-3"><label>Color <span class="text-danger">*</span></label><input type="color" name="color" class="form-control" value="{{ old('color', $status->color ?: '#1572e8') }}" required></div>
+                <div class="form-group col-md-3"><label>Orden <span class="text-danger">*</span></label><input type="number" min="0" name="sort_order" class="form-control" value="{{ old('sort_order', $status->sort_order ?? 0) }}" required></div>
             </div>
             <div class="form-group">
                 <label class="mr-3"><input type="checkbox" name="is_final" value="1" {{ old('is_final', $status->is_final) ? 'checked' : '' }} {{ ($status->exists && $status->isCritical()) ? 'disabled' : '' }}> Final</label>

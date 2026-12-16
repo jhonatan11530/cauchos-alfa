@@ -31,7 +31,7 @@
             @endphp
 
             <div class="row">
-                <div class="form-group col-md-6"><label>Nombre</label><input name="name" class="form-control" value="{{ old('name', $catalog->name) }}" required></div>
+                <div class="form-group col-md-6"><label>Nombre <span class="text-danger">*</span></label><input name="name" class="form-control" value="{{ old('name', $catalog->name) }}" required></div>
                 <div class="form-group col-md-6"><label>Empresa</label><input name="company_name" class="form-control" value="{{ old('company_name', $catalog->company_name) }}"></div>
                 <div class="form-group col-md-12"><label>Descripción</label><textarea name="description" class="form-control">{{ old('description', $catalog->description) }}</textarea></div>
                 <div class="form-group col-md-4"><label>Correo contacto</label><input type="email" name="contact_email" class="form-control" value="{{ old('contact_email', $catalog->contact_email) }}"></div>

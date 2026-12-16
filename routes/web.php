@@ -48,6 +48,8 @@ Route::post('/vendedor/salir', [SiteController::class, 'sellerLogout'])->name('s
 
 Route::get('login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('login', [AuthController::class, 'login'])->name('login.store');
+Route::get('login/seleccionar-usuario', [AuthController::class, 'showSelectUser'])->name('login.select-user');
+Route::post('login/seleccionar-usuario', [AuthController::class, 'selectUser'])->name('login.select-user.store');
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('catalogos/{catalogo}/public-pdf', [CatalogController::class, 'publicPdf'])
     ->name('catalogos.public-pdf');

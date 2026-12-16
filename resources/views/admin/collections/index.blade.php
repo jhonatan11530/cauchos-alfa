@@ -273,7 +273,7 @@
                         <p class="mb-3 text-muted">Registra el pago recibido para el pedido <strong id="modalOrderCode"></strong>:</p>
 
                         <div class="form-group px-0">
-                            <label class="font-weight-bold">Fecha del Pago *</label>
+                            <label class="font-weight-bold">Fecha del Pago <span class="text-danger">*</span></label>
                             <input type="date" name="payment_date" class="form-control" value="{{ date('Y-m-d') }}" required>
                         </div>
 

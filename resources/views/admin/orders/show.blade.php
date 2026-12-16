@@ -203,7 +203,7 @@
                             
                             {{-- Selector de Estado --}}
                             <div class="form-group">
-                                <label class="font-weight-bold">Nuevo estado</label>
+                                <label class="font-weight-bold">Nuevo estado <span class="text-danger">*</span></label>
                                 <select name="order_status_id" id="order_status_id" class="form-control" required>
                                     @foreach ($statuses as $status)
                                         <option value="{{ $status->id }}" 
